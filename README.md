@@ -66,6 +66,6 @@ Zonder extensie: LaTeX neemt `figure-1-1.pdf` (of `.png`), de site `figure-1-1.s
 
 Bij elke wijziging op `main` maakt GitHub (`.github/workflows/publiceer.yml`) het boek (`main.pdf`), zet de hoofdstukken om naar Quarto (`site/tools/tex2qmd.py`) en bouwt de site. Site en PDF staan als downloadbaar artefact **cursus** bij elke run (tabblad Actions).
 
-Online publiceren op GitHub Pages: de repository is private, dus dat vraagt GitHub Pro. Zet dan *Settings → Pages → Source* op **GitHub Actions** en maak onder *Settings → Secrets and variables → Actions → Variables* de variabele `PAGES` = `true` aan.
+Online publiceren gebeurt op GitHub Pages (*Settings → Pages → Source*: **GitHub Actions**). Omdat de repository private is, vraagt dat GitHub Pro; de site zelf is wel publiek.
 
 `site/tools/notion2tex.py` is het script van de eenmalige omzetting uit Notion (enkel ter info).

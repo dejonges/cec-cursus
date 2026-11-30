@@ -4,7 +4,7 @@ name: Publiceer cursus
 #   1. boek-PDF maken met LaTeX (controle + download)
 #   2. LaTeX -> Quarto-pagina's (site/tools/tex2qmd.py) en de site bouwen
 #   3. site en PDF bewaren als downloadbaar artefact ("cursus") bij de run
-#   4. publiceren op GitHub Pages, enkel als de repository-variabele PAGES = true
+#   4. publiceren op GitHub Pages (Settings → Pages → Source: GitHub Actions)
 #      (GitHub Pages op een private repository vraagt GitHub Pro)
 # Bij een pull request gebeuren 1-3 enkel als controle.
 
@@ -54,7 +54,7 @@ jobs:
           name: cursus
           path: site/_book
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' && vars.PAGES == 'true'
+        if: github.event_name != 'pull_request'
         with:
           path: site/_book
 
@@ -72,7 +72,7 @@ jobs:
           fi
 
   publiceer:
-    if: github.event_name != 'pull_request' && vars.PAGES == 'true'
+    if: github.event_name != 'pull_request'
     needs: bouw
     runs-on: ubuntu-latest
     environment:
