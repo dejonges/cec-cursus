@@ -1,0 +1,207 @@
+% Practice exercises of the review session – converted from Notion on 30 Nov 2026. This file is the source from now on.
+\begin{exercise}[A small ethylene glycol plant]
+Ethylene glycol (EG) is produced by direct hydration of ethylene oxide (EO) in the liquid phase, without a catalyst, at about 200 °C. Part of the EG reacts further with EO to diethylene glycol (DEG). A large excess of water suppresses this side reaction:
+
+\[
+\mathrm{C_2H_4O + H_2O \rightarrow HOCH_2CH_2OH} \qquad \text{conversion: 95 \% of EO}
+\]
+
+\[
+\mathrm{HOCH_2CH_2OH + C_2H_4O \rightarrow (HOCH_2CH_2)_2O} \qquad \text{conversion: 5 \% of EO}
+\]
+
+Fresh water is pumped to the reactor pressure and mixed with the EO feed. The mixture is preheated by the hot reactor product in a feed–effluent heat exchanger and enters the reactor. After the heat exchanger, the reactor product is expanded through a valve to the column pressure. In a distillation column the excess water is distilled off; the bottom product contains the glycols (EG and DEG) with at most 0.5 mol\% water. The separation of EG from DEG is not part of this exercise.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.41\linewidth}>{\raggedright\arraybackslash}p{0.51\linewidth}}
+\toprule
+\textbf{Stream or block} & \textbf{Data} \\
+\midrule
+EO feed & 100 kmol/h pure EO, 25 °C, 3 MPa \\
+Fresh water & 25 °C, 1 bar; flow set by a Calculator so that the molar ratio water : EO at the reactor inlet is 12 : 1 \\
+Pump & outlet pressure 3 MPa \\
+Feed–effluent heat exchanger (HeatX) & Shortcut, countercurrent; outlet temperature of the cold stream (reactor feed) 150 °C \\
+Reactor (RStoic) & 200 °C, 3 MPa \\
+Valve & outlet pressure = column pressure \\
+Distillation column & 1 bar (in question 6 also 0.2 bar), total condenser \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+There are no pressure drops in the heat exchanger and the reactor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-r-1}
+\caption{Flowsheet of the ethylene glycol plant of Practice exercise R.1: water pump, mixer, feed–effluent HeatX, RStoic reactor, valve and water column (DSTWU, then RadFrac). A Calculator sets the fresh water flow; the dashed line is the water recycle of question 7.}
+\label{fig:R.1}
+\end{figure}
+
+\begin{enumerate}
+\item Choose the components and a property method, and justify your choice. Make a Txy diagram of water and EG at 1 bar. Is the separation of water from the glycols difficult?
+\item Start with the reactor only: feed the EO and the water (both at 25 °C and 3 MPa) directly to the RStoic and set the water flow with a Calculator (water = 12 × EO). Calculate the composition of the reactor product, the reactor heat duty and the heat of reaction of both reactions (reference state: 25 °C, 1 atm, liquid).
+\item Add the water pump and the feed–effluent heat exchanger. Report the pump power, the heat duty of the HeatX, the outlet temperature of the hot stream and the new reactor heat duty. Why does the sign of the reactor duty change? Check the TQ curve of the HeatX for a temperature crossover.
+\item Add the valve and design the water column with DSTWU at 1 bar: water is the light key (recovery 0.999 in the distillate), EG the heavy key (recovery 0.001 in the distillate), and the reflux ratio is 1.3 times the minimum. Then simulate the column with RadFrac, using the number of stages, the feed stage, the reflux ratio and the distillate rate from DSTWU. Report the product compositions and the temperatures and heat duties of the condenser and the reboiler.
+\item Run a sensitivity analysis on the distillate to feed ratio D:F of the RadFrac (0.9 –0.99) and tabulate the mass fraction of water in the bottoms and the bottoms temperature. Then use a design spec to reach exactly 0.5 mol\% water in the bottoms by varying the distillate to feed ratio (D:F). Which distillate rate and reboiler duty do you find?
+\item Assign utilities to the condenser and the reboiler: cooling water for the condenser (the steam utilities can only heat) and, for the reboiler, the cheapest suitable steam from LP, MP and HP steam, with a minimum temperature difference of about 10 K. Repeat the column calculation at 0.2 bar (valve outlet and column pressure). Compare the utility cost and the $\mathrm{CO_2}$ emissions at both pressures.
+\item Extension: recycle the distillate water to the process. Mix it with the fresh water before the pump, and change the Calculator so that the fresh water only makes up the difference (fresh water = 12 × EO − recycled water). How much fresh water is needed, and how many iterations does the recycle need? Tip: before you close the loop, deactivate the design spec of question 5 and fix the distillate rate at its result.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result}
+
+\begin{itemize}
+\item \textbf{Question 1:} NRTL-RK, as in Haydary: water, EO and the glycols are polar and form a strongly non-ideal liquid (activity coefficients with NRTL), and the vapour is treated with Redlich–Kwong. The Txy diagram shows no azeotrope and a very wide two-phase region between the boiling points of water (100 °C) and EG (about 197 °C at 1 bar), so the separation is easy and needs few stages. The challenge is not the number of stages but the energy: about 1100 kmol/h of water must be evaporated.
+\item \textbf{Question 2}: the material balance follows directly from the conversions (both based on the EO in the reactor feed):
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\toprule
+\textbf{Component} & \textbf{Reactor inlet (kmol/h)} & \textbf{Reactor outlet (kmol/h)} & \textbf{Outlet (mole fraction)} \\
+\midrule
+EO & 100 & 0 & 0 \\
+Water & 1200 & 1105 & 0.921 \\
+EG & 0 & 90 & 0.075 \\
+DEG & 0 & 5 & 0.004 \\
+\textbf{Total} & \textbf{1300} & \textbf{1200} & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Haydary finds more than 92 mol\% water, 7.5 mol\% EG and about 0.4 mol\% DEG, a reactor heat duty of \textbf{+2562.5 kW} (heat must be supplied: the heat of reaction is not enough to heat the feed from 25 to 200 °C) and heats of reaction of about \textbf{−95 kJ/mol} (EO hydration) and \textbf{−96 kJ/mol} (EG to DEG). Both reactions are exothermic.
+
+\begin{itemize}
+\item \textbf{Question 3:} HeatX duty \textbf{3.75 MW} (895 832 cal/s); the cold stream is heated from 23.5 to 150 °C and the hot stream leaves at \textbf{79.0 °C}. The TQ curves stay 50–55 K apart over the whole exchanger: no temperature crossover. The reactor duty becomes negative: the reactor must now be cooled (see the hand estimate below).
+\item \textbf{Question 4 – DSTWU:} minimum reflux ratio 0.044, actual reflux ratio 0.057, minimum number of stages 4.2, actual number of stages 36.6 (37), feed stage 16.6, D:F = 0.920 (distillate 1104 kmol/h), condenser 99.7 °C and −13.2 MW, reboiler 193.2 °C and 14.3 MW.
+\item \textbf{Question 4 – RadFrac} (37 stages, feed on stage 16, R = 0.057, D = 1104 kmol/h): the distillate is practically pure water; the bottoms (96 kmol/h) contain 0.29 wt\% water, 91.1 wt\% EG and 8.6 wt\% DEG. Condenser \textbf{99.6 °C, −13.19 MW}; reboiler \textbf{193.6 °C, 14.32 MW}.
+\item \textbf{Question 5 – Sensitivity analysis} (D:F 0.90–0.99):
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\toprule
+\textbf{D:F} & \textbf{Mass fraction water in bottoms} & \textbf{Condenser temperature (°C)} & \textbf{Bottoms temperature (°C)} \\
+\midrule
+0.900 & 0.0686 & 99.6 & 149.0 \\
+0.905 & 0.0538 & 99.6 & 155.2 \\
+0.909 & 0.0386 & 99.6 & 163.2 \\
+0.914 & 0.0229 & 99.6 & 173.8 \\
+0.919 & 0.0066 & 99.6 & 189.1 \\
+0.920 & 0.0029 & 99.6 & 193.6 \\
+0.924 & ≈ 0 & 99.7 & 197.7 \\
+0.947 & ≈ 0 & 100.4 & 198.1 \\
+0.971 & ≈ 0 & 101.1 & 199.3 \\
+0.990 & ≈ 0 & 101.7 & 207.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The bottoms temperature rises steeply as the last water is removed (up to D:F ≈ 0.92). Above that all the water is already in the distillate and EG starts to go over the top.
+
+\begin{itemize}
+\item \textbf{Question 5 – Design spec:} 0.5 mol\% water in the bottoms gives \textbf{D:F = 0.9204} (distillate ≈ 1104.5 kmol/h) and a reboiler duty of \textbf{14 347 kW}.
+\item \textbf{Question 6:} the condenser uses cooling water, the reboiler steam.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}}
+\toprule
+\textbf{Column pressure} & \textbf{Cooling water (\$/h)} & \textbf{Steam reboiler (\$/h)} & \textbf{Total (\$/h)} & \textbf{$\mathrm{CO_2}$ (kg/h)} \\
+\midrule
+1 bar & 10.08 & 129.13 & 139.2 & 3056 \\
+0.2 bar & 10.52 & 123.46 & 134.0 & 2922 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 0.2 bar the utility cost is about 4 \% lower and the $\mathrm{CO_2}$ emissions about 4 \% lower, because cheaper (lower-pressure) steam can be used in the reboiler.
+
+\begin{itemize}
+\item \textbf{Question 7:} with the water recycle only \textbf{95.5 kmol/h} fresh water is needed instead of 1200 kmol/h.
+\end{itemize}
+
+Hand estimates to check your Aspen Plus results are given in the solution below.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{caution}
+\textbf{Assumptions:} both conversions are based on the EO in the reactor feed, so all EO reacts; the reactor contents are liquid (valid phases \emph{Liquid-Only}); default pump efficiency; the column has no pressure drop.
+\end{caution}
+
+\textbf{Question 1 – Components and property method}
+
+\begin{enumerate}
+\item Components: ETHYLENE-OXIDE ($\mathrm{C_2H_4O}$), WATER, ETHYLENE-GLYCOL ($\mathrm{C_2H_6O_2}$), DIETHYLENE-GLYCOL ($\mathrm{C_4H_{10}O_3}$).
+\item Property method NRTL-RK (polar, non-ideal liquid; selection tree of Lesson 1). Check under \emph{Methods – Parameters – Binary Interaction} that NRTL parameters are available for the pairs with water.
+\item Txy diagram: \emph{Analysis – Binary}, water and EG, pressure 1 bar.
+\end{enumerate}
+
+\textbf{Question 2 – Reactor and Calculator}
+
+\begin{enumerate}
+\item Feeds EO and WATER at 25 °C and 3 MPa; \textbf{RStoic} at 200 °C and 3 MPa.
+\item Reactions: (1) EO + WATER → EG, fractional conversion 0.95 of EO; (2) EG + EO → DEG, fractional conversion 0.05 of EO.
+\item Heat of reaction: in the RStoic, tab \emph{Heat of Reaction}, choose \emph{Calculate heat of reaction} with reference 25 °C, 1 atm and phase liquid.
+\item \textbf{Calculator}: \emph{Define} NEO = mole flow of the EO feed (import) and NH2O = mole flow of the water feed (export); \emph{Calculate}: NH2O = 12*NEO; \emph{Sequence}: before the reactor.
+\end{enumerate}
+
+\textbf{Question 3 – Pump and feed–effluent heat exchanger}
+
+\begin{enumerate}
+\item \textbf{Pump} for the water: discharge pressure 3 MPa. \textbf{Mixer} for EO and water. Move the Calculator to execute before the pump.
+\item \textbf{HeatX}: Shortcut, countercurrent; cold inlet = mixer outlet, cold outlet → reactor; hot inlet = reactor product, hot outlet → valve. Specification: cold stream outlet temperature 150 °C.
+\item The HeatX and the reactor form a loop (the reactor product heats its own feed): Aspen Plus chooses a tear stream itself. Because the reactor temperature is fixed, the loop converges in a few iterations.
+\item TQ curve: HeatX – \emph{Thermal Results} – plot the TQ curves.
+\end{enumerate}
+
+\emph{Check by hand:}
+
+\begin{itemize}
+\item Pump: about 21.6 m³/h of water raised by 2.9 MPa gives a hydraulic power of about $0.0060 \cdot 2.9\cdot10^{6} \approx 17$ kW; Aspen Plus reports more, because it includes the pump efficiency.
+\item HeatX: the feed (1200 kmol/h water and 100 kmol/h EO) has a heat capacity of about 28 kW/K, so heating it from 25 to 150 °C takes about 3.5 MW. The reactor product has about the same heat capacity flow, so it cools from 200 °C to roughly 75 °C. The temperature difference is about 50 K at both ends: no crossover.
+\item Reactor: in question 2 the reactor supplies 2.56 MW, mostly to heat the feed. Now the feed arrives at 150 °C and only needs about 1.4 MW more to reach 200 °C, while the reactions release about 2.6 MW. The reactor duty therefore becomes negative (about −1 MW): the reactor now has to be \textbf{cooled}.
+\end{itemize}
+
+\textbf{Question 4 – DSTWU and RadFrac}
+
+\begin{enumerate}
+\item \textbf{Valve}: outlet pressure 1 bar.
+\item \textbf{DSTWU}: light key WATER, recovery 0.999; heavy key ETHYLENE-GLYCOL, recovery 0.001; condenser and reboiler pressure 1 bar; total condenser; reflux ratio −1.3. Note the number of stages, the feed stage, the reflux ratio and the distillate rate.
+\item \textbf{RadFrac}: calculation type \emph{Equilibrium}, number of stages from DSTWU (including condenser and reboiler), total condenser, distillate rate and reflux ratio from DSTWU, feed \emph{Above-Stage} on the DSTWU feed stage, pressure 1 bar.
+\end{enumerate}
+
+\emph{Check by hand:} with 99.9 \% of the water in the distillate, about 1104 kmol/h leaves over the top and about 1.1 kmol/h (20 kg/h) stays in the bottoms with 90 kmol/h EG and 5 kmol/h DEG (about 6110 kg/h glycols), so about 0.3 wt\% water. The reboiler duty is roughly $(1+R)$ times the heat of evaporation of the distillate, $1104/3600 \cdot 40.7 \approx 12.5$ MW times $(1+R)$: much larger than the reactor duty.
+
+\textbf{Question 5 – Sensitivity analysis and design spec}
+
+\begin{enumerate}
+\item \textbf{Sensitivity analysis}: First change the RadFrac operating specification from distillate rate to \emph{Distillate to feed ratio} (feed about 1200 kmol/h, so D:F ≈ 0.92). \emph{Vary} Block-Var, RadFrac block, D:F, 0.90–0.99 (for example 20 intervals). \emph{Define} the mass fraction of water in the bottoms (Mass-Frac, bottoms stream, WATER) and the temperature of the bottoms stream (Stream-Var, TEMP). Tabulate both.
+\item \textbf{Design spec} in the RadFrac block (\emph{Specifications – Design Specifications}): mole purity 0.005 of WATER in the bottoms product; \emph{Vary}: D:F between 0.90 and 0.99 (the operating specification of question 5). Read the resulting distillate rate in the RadFrac results.
+\end{enumerate}
+
+\emph{Check by hand:} 0.5 mol\% water next to 95 kmol/h glycols is about 0.48 kmol/h water (about 0.14 wt\%). The distillate rate is then about 1105 − 0.48 ≈ 1104.5 kmol/h, or D:F ≈ 1104.5/1200 ≈ 0.9204. The sensitivity analysis shows that the bottoms temperature rises steeply when the last water is removed.
+
+\textbf{Question 6 – Utilities and column pressure}
+
+\begin{enumerate}
+\item Define the utilities (cooling water, LP, MP and HP steam; see Lesson 3, section 3.5) and assign cooling water to the condenser and a steam utility to the reboiler of the RadFrac. In Aspen Plus a steam utility can only supply heat, so cooling water is the only choice for the condenser. Read the cost and the $\mathrm{CO_2}$ emissions under \emph{Results – Utilities}.
+\item 0.2 bar: change the valve outlet and the column pressure to 0.2 bar and run again (the design spec of question 5 stays active).
+\end{enumerate}
+
+\emph{Check by hand:} at 1 bar the condenser is at about 100 °C (cooling water) and the bottoms boil at about 197 °C (the boiling point of EG), so the reboiler needs \textbf{HP steam} (about 250 °C): MP steam (about 175 °C) is too cold. At 0.2 bar water condenses at about 60 °C (still cooling water) and the glycols boil at roughly 150 °C, so \textbf{MP steam} is enough. The reboiler duty hardly changes, but the steam is cheaper. The lower temperature also protects the glycols against thermal degradation, which is why industrial glycol columns run under vacuum.
+
+\textbf{Question 7 – Water recycle}
+
+\begin{enumerate}
+\item Add a \textbf{Mixer} before the pump for the fresh water and the distillate.
+\item Calculator: \emph{Define} NEO (import), NREC = mole flow of WATER in the distillate (import, Mole-Flow) and NH2O = mole flow of the fresh water (export); \emph{Calculate}: NH2O = 12*NEO − NREC; \emph{Sequence}: before the new Mixer.
+\item Deactivate the design spec and enter the distillate rate of question 5 as a fixed specification. Use the open-loop distillate as initial estimate of the recycle (tear stream), then close the loop.
+\end{enumerate}
+
+\emph{Check by hand:} water only leaves the process by reaction (95 kmol/h) and with the bottoms (about 0.5 kmol/h), so the fresh water drops from 1200 to about 95.5 kmol/h. The loop contains no inert and the Calculator keeps the water at the reactor inlet at 1200 kmol/h, so no purge is needed and the recycle should converge in a few iterations.
+\end{solution}

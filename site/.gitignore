@@ -1,0 +1,8 @@
+/*.qmd
+!/index.qmd
+/afbeeldingen/
+/_bronnen.html
+.quarto/
+_book/
+
+/.quarto/

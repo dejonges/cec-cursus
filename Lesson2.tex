@@ -1,0 +1,405 @@
+% Lesson 2 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Heat exchangers and pressure changers}
+\label{ch:L2}
+%==============================================================================
+
+\begin{objectives}
+You learn to model heat exchangers with Heater and HeatX, the difference between design, rating and simulation, and how to recognise design errors such as a temperature crossover. With a \textbf{design spec} you let Aspen Plus find the input that reaches a target. Then you use pumps, compressors and valves. With a Calculator block you let Aspen Plus calculate inputs and performance figures, such as the COP, from other variables. Finally you build a closed cycle: a heat pump.
+\end{objectives}
+
+\section{Overview of the basic blocks}
+\label{sec:2.1}
+
+In Aspen Plus the blocks are grouped by type in the \emph{Model Palette}. In this lesson we mainly use:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}}
+\toprule
+\textbf{Group} & \textbf{Block} & \textbf{Use} \\
+\midrule
+Mixers/splitters & Mixer, FSplit & Combine streams, or split a stream by fraction or flow rate \\
+Heat exchangers & Heater & Heater, cooler, condenser or fired heater: one stream with a known duty or outlet temperature \\
+ & HeatX & Two-stream heat exchanger, co-current or counter-current \\
+ & MHeatX & Multistream heat exchanger (e.g. LNG, cold box) \\
+Pressure changers & Pump, Compr, MCompr, Valve & Increase or decrease pressure \\
+ & Pipe, Pipeline & Pressure drop in pipes with constant diameter and rise \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The complete overview is on the page \textbf{Overview of Aspen Plus blocks}.
+
+\section{Design specs: letting Aspen Plus find an input}
+\label{sec:2.2}
+
+Often you know the result you want, but not the input that gives it: which split fraction gives a mixed stream of 50 °C (Exercise 1.1)? Which cooling water flow rate gives a minimum temperature difference of 10 °C (Example 2.1)? You could change the input by hand and run again until the result is right. A \textbf{design spec} lets Aspen Plus do this search for you (\emph{Simulation – Flowsheeting Options – Design Specs – New}). A design spec has three tabs:
+
+\begin{itemize}
+\item \textbf{Define:} the measured variable(s): the result you want to control, e.g. the temperature of a stream (\emph{Stream-Var}, variable TEMP).
+\item \textbf{Spec:} the target: the spec (the measured variable or an expression with it), the target value and a tolerance.
+\item \textbf{Vary:} the manipulated variable: the input that Aspen Plus may change, e.g. the mass flow of a feed stream, with a lower and an upper bound. It must be an input that you already specified in a stream or block.
+\end{itemize}
+
+Aspen Plus then repeats the flowsheet calculation: it changes the manipulated variable, recalculates the blocks and compares the spec with the target, until the difference is smaller than the tolerance. The value you entered in the stream or block is only the starting value; after the run the stream and block results use the value found. The final value is in \emph{Design Specs – DS-1 – Results}.
+
+\begin{workedexample}{Basic example – the split fraction of Exercise 1.1 (the principle only; not worked out in Aspen Plus)}
+\textbf{Problem:}
+
+In Exercise 1.1, 2000 kg/h of water at 15 °C and 3 bar is split (FSplit SPLIT) into branch A, heated to 90 °C, and branch B, expanded to 1.5 bar; both are mixed again into PRODUCT. With a split fraction of 0.6 to branch A the mixed stream is about 60 °C. Which split fraction gives 50 °C? In Lesson 1 you found it by trial and error; now a design spec does the search.
+
+\tcbline
+
+\textbf{The design spec:}
+
+\begin{itemize}
+\item Define: TMIX = \emph{Stream-Var}, stream PRODUCT, variable TEMP, unit C.
+\item Spec: TMIX, target 50, tolerance 0.1.
+\item Vary: \emph{Block-Var}, block SPLIT, variable FRAC, stream A1 (the split fraction to branch A), lower bound 0.1 and upper bound 0.9.
+\end{itemize}
+
+\textbf{What Aspen Plus does:} it starts from the split fraction you entered in SPLIT (0.6), calculates the flowsheet and finds 60 °C: too warm. It then tries a second value, and from the two results it estimates the value that hits the target (a secant-type method). It repeats this until TMIX is within 0.1 °C of 50 °C:
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Iteration} & \textbf{Split fraction to A} & \textbf{TMIX (°C)} & \textbf{TMIX − target (°C)} \\
+\midrule
+1 (start value) & 0.600 & 60.0 & +10.0 \\
+2 & 0.500 & 52.5 & +2.5 \\
+3 & 0.467 & 50.0 & 0.0 → converged \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The hand check of Exercise 1.1 confirms the answer: $f \cdot 377.0 + (1 - f) \cdot 63.0 = 209.4$ kJ/kg gives $f \approx$ 0.47. Because the mixed temperature depends almost linearly on the split fraction, the secant step lands on the answer at once; a less linear problem (e.g. water that starts to boil) needs more iterations. The numbers in the table are illustrative: Aspen Plus chooses its own steps, but the idea is the same. The design spec only changes the input; all blocks are calculated exactly as in a normal run.
+\end{workedexample}
+
+\begin{tip}
+A design spec varies \textbf{one} input to reach \textbf{one} target. Choose the bounds so that the solution lies between them: if the target cannot be reached within the bounds (e.g. 95 °C in the basic example, hotter than branch A itself), the design spec does not converge and the \emph{Control Panel} shows a warning. Start from a simulation that already runs without errors, and always check the result.
+\end{tip}
+
+\section{Heat exchangers in practice}
+\label{sec:2.3}
+
+Two types are most common in the process industry:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.39\linewidth}>{\raggedright\arraybackslash}p{0.39\linewidth}}
+\toprule
+ & \textbf{Shell-and-tube exchanger} & \textbf{Plate heat exchanger} \\
+\midrule
+\textbf{Advantages} & Handles high operating temperatures and pressures; easy to control and operate & Simple and compact; good heat transfer efficiency \\
+\textbf{Disadvantages} & Lower heat transfer efficiency than plate heat exchangers & Not suitable for high temperatures and pressures; high capital and maintenance costs \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-1}
+\caption{(a) Shell-and-tube heat exchanger: the hot fluid flows through the tube bundle, the cold fluid through the shell, guided by baffles. (b) Plate heat exchanger: a pack of gasketed plates clamped between a frame plate and a pressure plate, with the hot and cold fluid in alternate channels. Both are drawn in counter-current.}
+\label{fig:2.1}
+\end{figure}
+
+\section{Two Heater blocks and heat streams}
+\label{sec:2.4}
+
+With \textbf{two Heater blocks} connected by a heat stream you can quickly approximate a heat exchanger: the first block cools the hot stream, and the heat released goes to the second block, which heats the cold stream. This model does not check whether the heat transfer is physically possible.
+
+Aspen Plus knows three types of streams. You choose the type in the Model Palette with the arrow next to \emph{Material} before you draw the stream.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}}
+\toprule
+\textbf{Stream type} & \textbf{What it carries} & \textbf{Drawn as} \\
+\midrule
+\textbf{Material stream} & Mass: flow rate, composition, temperature, pressure, phase and everything that follows from them (enthalpy, density, ...). A feed stream needs two state variables plus flow rate and composition. & Solid line \\
+\textbf{Heat stream} & Only a heat flow (duty, kW), no mass. It transfers the duty of one block to another block. & Dashed line \\
+\textbf{Work stream} & Only power (kW), no mass, e.g. the work of a turbine sent to a compressor. & Dash-dot line \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the two-Heater model (Figure~\ref{fig:2.2}) the butanol and the cooling water are material streams; they never mix. The heat stream Q leaves HOT with the duty that HOT releases and enters COOL. COOL then only needs a pressure (or pressure drop): its duty is fixed by the heat stream, and Aspen Plus calculates the outlet temperature of the water from the energy balance. Nothing in this model compares the temperatures of the two material streams, so it also gives a result when the water would leave warmer than the butanol enters.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-2}
+\caption{A heat exchanger approximated with two Heater blocks (Example 2.1). The material streams (solid) carry the butanol and the cooling water; the heat stream Q (dashed) carries only the duty from HOT to COOL. Right: the three stream types in Aspen Plus.}
+\label{fig:2.2}
+\end{figure}
+
+The \textbf{HeatX} block (section 2.6) models the exchanger as one unit: it solves both sides together and does check whether the temperatures are feasible.
+
+\section{Minimum approach temperature and crossover}
+\label{sec:2.5}
+
+In a counter-current exchanger the hot stream must be warmer than the cold stream everywhere. The smallest temperature difference in the exchanger is called $\Delta T_{min}$. A practical lower limit is typically about 10 °C: smaller means a very large (and expensive) area.
+
+If the cold stream would become warmer than the hot stream somewhere, we speak of a \textbf{temperature crossover}: this is physically impossible. A model with two Heater blocks still gives a result in that case. HeatX gives a warning, and in the \textbf{TQ curve} (\emph{Thermal Results – TQ Curves}) you see the lines of both streams cross.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-3}
+\caption{TQ curve of the butanol cooler in counter-current (Aspen Plus results of Example 2.2, redrawn in kW). With 600 kg/h cooling water the water line lies above the butanol line from the hot end up to about 9.9 kW, where the lines cross at about 107.5 °C: in that part the water would be warmer than the butanol, a temperature crossover. With 697.7 kg/h (dashed) the water leaves at 107.7 °C and the smallest temperature difference is 10 °C, at the hot end.}
+\label{fig:2.3}
+\end{figure}
+
+\begin{example}{Butanol cooler with two Heater blocks}
+\textbf{Problem:}
+
+Pure n-butanol is produced at 1000 kg/h and 2 bar by an upstream distillation and must be cooled from 117.7 °C to 40 °C before storage. Cooling water at 25 °C and 2 bar is available. Property method: WILSON.
+
+\begin{enumerate}
+\item How much cooling (kW) does the process require?
+\item What is the water outlet temperature for a water flow rate of 600 kg/h?
+\item Which water flow rate gives $\Delta T_{min}$ = 10 °C?
+\end{enumerate}
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: N-BUTANOL and WATER; property method WILSON.
+\item {}[Question 1] First without the cooler: draw only the butanol line, BUTANOL-IN → Heater \textbf{HOT} → BUTANOL-OUT. Specify HOT with outlet temperature 40 °C and pressure 2 bar, and run.
+\item Read the heat duty in the block results of HOT (\emph{Blocks – HOT – Results – Summary}). The duty is negative: heat leaves the butanol. This is the cooling the process requires.
+\item {}[Question 2] Now add the cooler: draw a heat stream Q from HOT to a second Heater \textbf{COOL}, and the cooling water line CW-IN → COOL → CW-OUT (Figure~\ref{fig:2.2}). CW-IN: 25 °C, 2 bar, 600 kg/h; COOL: only the pressure (2 bar), since the duty comes from Q. Run and read the water outlet temperature. Compare it with the butanol temperatures: is this physically possible in counter-current?
+\item {}[Question 3] Find the water flow rate for which the smallest temperature difference equals 10 °C with a design spec (section 2.2). In counter-current the cold end has $\Delta T$ = 40 − 25 = 15 °C (butanol out, water in), so the smallest difference is at the hot end, between the butanol coming in and the water going out: $\Delta T = T_{BUTANOL-IN} - T_{CW-OUT}$. Add a design spec DS-1 that keeps this difference at 10 °C:
+\begin{itemize}
+\item Define two variables: THOTIN = \emph{Stream-Var}, stream BUTANOL-IN, variable TEMP, unit C; and TCOLDOUT = \emph{Stream-Var}, stream CW-OUT, variable TEMP, unit C.
+\item Spec: \texttt{THOTIN - TCOLDOUT}, target 10, tolerance 0.1.
+\end{itemize}
+
+Because the spec uses the difference of the two variables, it stays correct when you later change the butanol inlet temperature.
+
+\begin{itemize}
+\item Vary: \emph{Stream-Var}, stream CW-IN, variable MASS-FLOW, unit kg/hr, lower bound 600 and upper bound 5000.
+\end{itemize}
+
+Run and read the water flow rate in the results of DS-1.
+\end{enumerate}
+
+\textbf{Result:}
+
+\begin{enumerate}
+\item Heat duty of HOT: \textbf{−69.5 kW}. About 70 kW of cooling is required.
+\item Water outlet temperature at 600 kg/h: \textbf{120.2 °C}. Heating 600 kg/h of water from 25 °C to its boiling point at 2 bar (120.2 °C) takes only about 67 kW, so the water reaches its boiling point and partly evaporates. That is warmer than the butanol inlet (117.7 °C): impossible in a real exchanger, yet the two-Heater model gives a result without any warning.
+\item Water flow rate for $\Delta T_{min}$ = 10 °C: \textbf{697.7 kg/h}. The water then leaves at 107.7 °C, 10 °C below the butanol inlet (117.7 °C). The design spec started from 600 kg/h (water out at 120.2 °C).
+\end{enumerate}
+\end{example}
+
+\section{The HeatX block}
+\label{sec:2.6}
+
+The \textbf{HeatX} block models a two-stream heat exchanger as one unit. It has four ports: \emph{Hot inlet}, \emph{Hot outlet}, \emph{Cold inlet} and \emph{Cold outlet}. Because both streams are in the same block, HeatX knows the temperatures on both sides and checks them against each other, which two Heater blocks cannot do. With the \emph{Shortcut} model (\emph{Blocks – HeatX – Setup – Specifications}) you choose the flow arrangement (\emph{Countercurrent} or \emph{Cocurrent}) and a calculation mode:
+
+\begin{itemize}
+\item \textbf{Design:} you give the desired outlet condition (e.g. outlet temperature of the hot stream); Aspen Plus calculates the required heat transfer area.
+\item \textbf{Rating:} you give an existing area \emph{and} the desired outlet condition; Aspen Plus calculates whether the exchanger is over- or undersized.
+\item \textbf{Simulation:} you give an existing area; Aspen Plus calculates the duty and outlet temperatures that this area achieves.
+\end{itemize}
+
+The heat transfer follows from
+
+\begin{equation*}
+Q = U \cdot A \cdot \Delta T_{LM} \tag{2.1}
+\end{equation*}
+
+with $U$ the overall heat transfer coefficient, $A$ the area and $\Delta T_{LM}$ the log mean temperature difference. In counter-current, with $\Delta T_1$ and $\Delta T_2$ the temperature differences at the two ends of the exchanger, $\Delta T_{LM} = (\Delta T_1 - \Delta T_2)/\ln(\Delta T_1/\Delta T_2)$. You give $U$ under \emph{U Methods} (e.g. \emph{Constant U value}). After the run, \emph{Thermal Results} shows the duty and outlet temperatures (\emph{Summary}), the area and $\Delta T_{LM}$ (\emph{Exchanger Details}) and the TQ curve (\emph{TQ Curves}).
+
+\textbf{Flow arrangement and exchanger type.} A plate heat exchanger and a double-pipe exchanger work in (almost) pure counter-current. In a shell-and-tube exchanger with one shell and two tube passes (a \emph{1-2 exchanger}, Figure~\ref{fig:2.1}a) the tube fluid flows once against and once with the shell fluid. Its effective temperature difference is then smaller than the counter-current $\Delta T_{LM}$: $Q = U \cdot A \cdot F \cdot \Delta T_{LM}$, with a correction factor $F \le 1$. $F$ drops steeply when the cold stream has to leave warmer than the hot stream leaves (a \emph{temperature cross} between the outlets, which counter-current can handle). One 1-2 shell then cannot reach the target, however large its area. Several shells in series bring the exchanger closer to counter-current. In the \emph{Shortcut} model you choose this with the flow direction \emph{Multipass} and the number of shells in series instead of \emph{Countercurrent}.
+
+\begin{example}{Butanol cooler with HeatX}
+\textbf{Problem:}
+
+We model the butanol cooler of Example 2.1 again, now with one HeatX block instead of two Heater blocks: n-butanol (1000 kg/h, 2 bar) is cooled from 117.7 °C to 40 °C with cooling water at 25 °C and 2 bar. Use the \emph{Shortcut} model in counter-current, calculation mode \textbf{Design}, a constant overall heat transfer coefficient $U$ = 850 W/(m²·K) and a minimum temperature approach of 10 °C. Property method: WILSON.
+
+\begin{enumerate}
+\item Run with 600 kg/h of cooling water, as in question 2 of Example 2.1. What does HeatX report, and what do you see in the TQ curve?
+\item Use the water flow rate found with the design spec of Example 2.1 (697.7 kg/h). What are the heat duty, the water outlet temperature and the smallest temperature difference?
+\item What heat transfer area is required?
+\item Compare the results with the two-Heater model of Example 2.1.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Save the file of Example 2.1 under a new name. Delete the blocks HOT and COOL and the heat stream Q, but keep the four material streams.
+\item Place a \textbf{HeatX} block COOLER and reconnect the streams: BUTANOL-IN to \emph{Hot inlet}, BUTANOL-OUT to \emph{Hot outlet}, CW-IN to \emph{Cold inlet} and CW-OUT to \emph{Cold outlet}.
+\item \emph{Setup – Specifications:} model \emph{Shortcut}, flow direction \emph{Countercurrent}, calculation mode \emph{Design}, exchanger specification \emph{Hot stream outlet temperature} = 40 °C. Set the minimum temperature approach to 10 °C. Leave the pressure drops at 0. \emph{U Methods:} \emph{Constant U value} = 850 W/(m²·K).
+\item {}[Question 1] Right-click DS-1 and choose \emph{Deactivate}, set CW-IN to 600 kg/h and run. Read the messages in the \emph{Control Panel} and open \emph{Blocks – COOLER – Thermal Results – TQ Curves}. The duty axis uses the units of the active units set, e.g. cal/sec (1 cal/s = 4.184 W); Figures~\ref{fig:2.4} and 2.5 are redrawn in kW.
+\item {}[Question 2] Set CW-IN to 697.7 kg/h and run. Read the duty and the outlet temperatures in \emph{Thermal Results – Summary}, and check in the TQ curve where the two lines come closest. (Instead of typing 697.7 kg/h, you can also activate DS-1 again: it only refers to the streams BUTANOL-IN and CW-OUT, which still exist, so it works unchanged with HeatX.)
+\item {}[Question 3] Read the required area and $\Delta T_{LM}$ in \emph{Thermal Results – Exchanger Details}.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Result:}
+
+\begin{enumerate}
+\item With 600 kg/h the water leaves at \textbf{120.2 °C}, 2.5 °C warmer than the butanol enters (117.7 °C). In the TQ curve (Figure~\ref{fig:2.4}) the water line lies above the butanol line from the hot end up to about \textbf{9.9 kW}, where the lines cross at about \textbf{107.5 °C}: a temperature crossover. HeatX shows it in the temperature profile; the two-Heater model of Example 2.1 gave the same outlet temperature without any warning.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-4}
+\caption{TQ curve of HeatX COOLER with 600 kg/h cooling water Between the hot end and about 9.9 kW the water (blue) is warmer than the butanol (red): a temperature crossover.}
+\label{fig:2.4}
+\end{figure}
+\item Heat duty: \textbf{69.47 kW}; water outlet temperature: \textbf{107.69 °C}. These are the same values as in Example 2.1: the energy balance has not changed. The smallest temperature difference is 117.7 − 107.7 = 10 °C, at the hot end; at the cold end it is 40 − 25 = 15 °C.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-5}
+\caption{TQ curve of HeatX COOLER with 697.7 kg/h cooling water. The lines no longer cross; the smallest temperature difference is 10 °C at the hot end and 15 °C at the cold end. Total duty 69.47 kW.}
+\label{fig:2.5}
+\end{figure}
+\item $\Delta T_{LM}$ = \textbf{12.33 °C}; required area: \textbf{6.62 m²}. Check with eq. 2.1: $\Delta T_{LM} = (15 - 10)/\ln(15/10) = 12.33$ K and $A = Q/(U \, \Delta T_{LM}) = 69\,470/(850 \cdot 12.33) = 6.63$ m².
+\item Where the heat transfer is feasible, HeatX and the two Heater blocks give the same duty and outlet temperatures: both solve the same energy balance. HeatX also gives the area and the temperature profile, and it detects the crossover that the two-Heater model misses. Use two Heater blocks for a quick energy balance, and HeatX as soon as the exchanger itself matters.
+\end{enumerate}
+\end{example}
+
+\begin{tip}
+The area of a Design run is the area of an exchanger with exactly this $U$. In Exercise 2.6 you take an existing exchanger: with \emph{Rating} you check whether its area is large enough, and with \emph{Simulation} you calculate what it achieves. In Exercise 2.7 you choose an exchanger type from a supplier's list for a heating duty and check your choice in \emph{Simulation} mode.
+\end{tip}
+
+\section{Pumps, compressors and valves}
+\label{sec:2.7}
+
+\begin{itemize}
+\item \textbf{Pump} increases the pressure of a liquid; you give the outlet pressure or the pressure increase and optionally an efficiency.
+\item \textbf{Compr} compresses a gas (isentropic or polytropic) and can only take vapour. \textbf{MCompr} is a multistage compressor with intercooling.
+\item \textbf{Valve} reduces the pressure adiabatically (isenthalpic).
+\item A \textbf{turbine} is modelled with the Compr block with an outlet pressure lower than the inlet pressure. Aspen Plus then reports negative work: work that is produced.
+\end{itemize}
+
+The electrical power of a pump follows from the hydraulic power and the efficiency:
+
+\begin{equation*}
+P = \frac{\dot V \, \Delta p}{\eta} \tag{2.2}
+\end{equation*}
+
+If the manufacturer's \textbf{pump curve} (head versus volumetric flow) is known, you can enter it in the Pump block (\emph{Performance Curves}). Aspen Plus then calculates the discharge pressure, the head and the NPSH available instead of you specifying the outlet pressure.
+
+\section{Calculations in the flowsheet: the Calculator block}
+\label{sec:2.8}
+
+Sometimes an input is not a fixed number but follows from other variables, for example a utility flow rate that must be a fixed multiple of a process flow rate. In other cases you want Aspen Plus to calculate a performance figure from the results, such as the COP. For both you use a \textbf{Calculator block} (\emph{Simulation – Flowsheeting Options – Calculator – New}). A Calculator has three tabs:
+
+\begin{itemize}
+\item \textbf{Define:} the variables you need. Each variable points to a quantity in the flowsheet: a stream variable (\emph{Stream-Var}, e.g. the temperature of a stream), a block variable (\emph{Block-Var}, e.g. the duty of a Heater), a component flow (\emph{Mole-Flow}), ... Mark every variable as \textbf{Import} (Aspen Plus reads its value) or \textbf{Export} (the Calculator writes a new value into it).
+\item \textbf{Calculate:} the formulas, written as Fortran statements (or in Excel). In the Fortran editor every statement starts in column 7, so begin each line with six spaces.
+\item \textbf{Sequence:} when the Calculator is executed. The default \emph{Use import/export variables} lets Aspen Plus decide: before the blocks that use the exported variables and after the blocks that calculate the imported ones. You can also choose \emph{Before} or \emph{After} a specific block.
+\end{itemize}
+
+After the run, the \emph{Results} of the Calculator show the values of all defined variables. To report a value that is not a flowsheet variable (such as the COP), define it with the type \textbf{Parameter} and export it.
+
+\begin{example}{Compressor and condenser of a heat pump}
+We look at the hot side of a heat pump only: the compressor and the condenser. 1 kg/s of R290 (propane) leaves the evaporator as saturated vapour at the source temperature $T_{source}$ = 5 °C. It is compressed and then completely condensed at the delivery temperature. The performance of a heat pump is expressed by the \emph{coefficient of performance}, the heat delivered per unit of compressor work:
+
+\begin{equation*}
+\text{COP} = \frac{Q_{out}}{W_{in}} \tag{2.3}
+\end{equation*}
+
+The delivery temperature depends on the source temperature:
+
+\begin{equation*}
+T_{delivery} = -0.6\,T_{source} + 37 \quad (\text{in } ^\circ\text{C}) \tag{2.4}
+\end{equation*}
+
+The working fluid leaves the condenser as saturated liquid at $T_{delivery}$. Calculate the compressor work, the heat delivered by the condenser and the COP. Then repeat the calculation for a source temperature of 12 °C. Use REFPROP.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Component PROPANE (R290), property method \textbf{REFPROP}.
+\item Flowsheet, an open line without a cycle: feed \textbf{FEED} → Compr \textbf{COMP} → S2 → Heater \textbf{COND} → product \textbf{LIQ}.
+\item FEED: vapour fraction 1, temperature 5 °C, 1 kg/s.
+\item COMP: isentropic, with a discharge pressure that is only a \textbf{starting value}, e.g. 10 bar. You do not have to know the right pressure in advance: the design spec of step 6 finds it.
+\item COND: vapour fraction 0 and pressure 0 (in Aspen Plus a pressure ≤ 0 means a pressure drop, so no pressure drop). The condenser then works at the discharge pressure of COMP, and its outlet temperature is the saturation temperature at that pressure: you do not specify it.
+\item Design spec \textbf{DS-TDEL} (section 2.2): the condenser outlet must be at $T_{delivery}$ of eq. 2.4.
+\begin{itemize}
+\item Define: TSRC = \emph{Stream-Var}, stream FEED, variable TEMP, unit C; TCOND = \emph{Stream-Var}, stream LIQ, variable TEMP, unit C.
+\item Spec: \texttt{TCOND + 0.6*TSRC}, target 37, tolerance 0.05 (this is eq. 2.4 rewritten as $T_{delivery} + 0.6\,T_{source} = 37$).
+\item Vary: \emph{Block-Var}, block COMP, variable PRES, unit bar, lower bound 3 and upper bound 30.
+\end{itemize}
+
+Aspen Plus adjusts the discharge pressure until the saturation temperature in the condenser equals $T_{delivery}$. The source temperature is read from FEED, so nothing has to be calculated by hand.
+\item Calculator \textbf{C-COP} for the coefficient of performance:
+\begin{itemize}
+\item Define: WCOMP = \emph{Block-Var}, block COMP, variable NET-WORK, unit kW (Import); QCOND = \emph{Block-Var}, block COND, variable QCALC, unit kW (Import); COP = \emph{Parameter} 1 (Export).
+\item Calculate: \texttt{COP = -QCOND/WCOMP} (the condenser duty is negative: heat leaves the working fluid).
+\end{itemize}
+\item Run. Read the discharge pressure found in the \emph{Results} of DS-TDEL (expected: the saturation pressure of propane at 34 °C, about 11.9 bar), check that LIQ is at 34 °C with vapour fraction 0, and read the COP in the \emph{Results} of C-COP.
+\item Change the temperature of FEED to 12 °C and run again. Change nothing else: read the new discharge pressure, condenser temperature, $W_{in}$, $Q_{out}$ and COP.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Result:}
+
+\begin{itemize}
+\item DS-TDEL: the discharge pressure goes from the starting value 10 bar to \textbf{11.89 bar}; the condenser outlet temperature goes from 26.9 °C to \textbf{34.0 °C} = $T_{delivery}$ for $T_{source}$ = 5 °C.
+\item Compressor work $W_{in}$ = \textbf{49.84 kW}; condenser duty \textbf{−340.14 kW}, so $Q_{out}$ = 340.14 kW.
+\item \textbf{COP = 6.82}.
+\item At $T_{source}$ = 12 °C: $T_{delivery}$ = −0.6 · 12 + 37 = 29.8 °C. DS-TDEL starts from the previous solution (11.89 bar, 34.0 °C) and finds a discharge pressure of \textbf{10.74 bar}, with the condenser outlet at \textbf{29.80 °C}. $W_{in}$ = \textbf{30.13 kW}, condenser duty \textbf{−339.62 kW}, \textbf{COP = 11.27}. A warmer source and a cooler delivery mean a smaller pressure lift, so much less compressor work for almost the same heat delivered.
+\end{itemize}
+
+Check: ideal isentropic compression (efficiency 1) of propane from 5 °C to 11.9 bar takes about 36 kW. Aspen Plus uses a default isentropic efficiency of 0.72 for Compr, which gives 36/0.72 ≈ 50 kW, as found. The lower efficiency raises $W_{in}$ and lowers the COP (about 9 for ideal compression). The heat delivered is larger than the compressor work: the difference is the heat taken up from the source in the evaporator. In Exercise 2.8 you add the valve and the evaporator and close the cycle.
+\end{example}
+
+\begin{tip}
+The model now calculates everything itself: you only give the source temperature in FEED. If you change it, all other parameters change accordingly: DS-TDEL finds the new delivery temperature and discharge pressure, and C-COP recalculates the COP. In Lesson 3 you learn the \textbf{sensitivity analysis}, with which you run a whole series of source temperatures at once.
+\end{tip}
+
+\section{A closed cycle: the heat pump}
+\label{sec:2.9}
+
+A heat pump consists of an \textbf{evaporator}, a \textbf{compressor}, a \textbf{condenser} and an \textbf{expansion valve}. A working fluid flows through these four units in a closed cycle and lifts heat from a source at low temperature (at the evaporator) to a higher temperature (at the condenser). Example 2.3 modelled the compressor and the condenser; the valve brings the working fluid back to the evaporator pressure, and in the evaporator it takes up heat from the source. The performance is again the COP of eq. 2.3.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-2-6}
+\caption{Heat pump: the working fluid circulates through the evaporator, the compressor, the condenser and the expansion valve. It takes up $Q_{in}$ from the source at low pressure, receives the compressor work $W_{in}$ and delivers $Q_{out} = Q_{in} + W_{in}$ at high pressure. The streams are numbered as in Exercise 2.8, where the cycle is torn open at stream 1.}
+\label{fig:2.6}
+\end{figure}
+
+A closed cycle has no feed and no product. Aspen Plus calculates a flowsheet block by block, so in a loop it needs a starting value for one stream: the \textbf{tear stream}. You can model the heat pump in two ways:
+
+\begin{enumerate}
+\item \textbf{Torn open by hand.} You cut the cycle at stream 1: specify stream 1 as a feed (saturated vapour at $T_{source}$, 1 kg/s) and let the evaporator outlet (stream 5) leave as a product. After the run you check that stream 5 has the same state as stream 1. This is the easiest way to build and test the model, and it is how you start Exercise 2.8.
+\item \textbf{Closed, with a tear stream in Aspen Plus.} You connect the evaporator outlet back to the compressor inlet, so stream 1 leaves the evaporator and enters the compressor. Aspen Plus recognises the loop and chooses a tear stream itself; you can also choose it under \emph{Convergence – Tear – Specifications} (stream 1). In \emph{Streams – 1 – Input} you give an \textbf{initial estimate}, for example the results of the open model. Aspen Plus calculates once around the loop, compares the calculated stream 1 with the estimate, replaces the estimate and repeats (by default with the Wegstein method), until both agree within the tolerance. The iterations are shown in the \emph{Control Panel}, and the result in \emph{Convergence – Results}.
+\end{enumerate}
+
+Because the closed cycle has no feed, the working fluid flow rate is the one of the initial estimate: every block conserves mass, so it stays the same around the loop. The heat pump has no reaction and no purge, so the loop converges in a few iterations. Recycle loops with a purge stream, where convergence needs more attention, follow in Lesson 4.
+
+\begin{tip}
+Build a cycle first torn open by hand and close it only when the open model runs without errors: its results are then a good initial estimate for the tear stream. For refrigerants such as R290 and R32 use the property method \textbf{REFPROP}.
+\end{tip}
+
+\begin{summary}
+\begin{itemize}
+\item Two Heater blocks with a heat stream quickly give an energy balance, but do not check the temperatures.
+\item HeatX Shortcut: \emph{design} calculates the area, \emph{rating} checks an existing area, \emph{simulation} calculates the performance of a given area.
+\item Plate and double-pipe exchangers are (almost) counter-current; a 1-2 shell-and-tube exchanger is not ($F \le 1$) and cannot handle a large temperature cross: use several shells in series (\emph{Multipass}).
+\item $Q = U A \Delta T_{LM}$; a temperature crossover is physically impossible, keep $\Delta T_{min}$ around 10 °C.
+\item A design spec (Define, Spec, Vary) lets Aspen Plus adjust one input until one target is reached, within the bounds you give.
+\item A turbine is a Compr block with a pressure decrease; negative work is produced work.
+\item A Calculator block imports variables, calculates with Fortran statements and exports the result: use it for inputs that follow from a formula and for performance figures such as the COP.
+\item Heat pump: COP = $Q_{out}/W_{in}$. A closed cycle needs a starting value for one stream: tear it open by hand, or close it and let Aspen Plus converge the loop with a tear stream and an initial estimate.
+\end{itemize}
+\end{summary}
+
+%------------------------------------------------------------------------------
+\section{Exercises and solutions}
+\label{sec:2-exercises}
+\begingroup\solutionfigures
+\input{Solutions_L2}
+\endgroup

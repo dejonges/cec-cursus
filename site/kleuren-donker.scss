@@ -1,0 +1,22 @@
+/*-- scss:defaults --*/
+// ===== Kleuren voor de DONKERE weergave =====
+$primary:      #7cc3d3;
+$body-bg:      #1c1b19;
+$body-color:   #ebe8e1;
+$link-color:   $primary;
+$navbar-bg:    $body-bg;
+$navbar-fg:    #d6d2c8;
+
+/*-- scss:rules --*/
+:root {
+  --accent:        #7cc3d3;
+  --tekst-zacht:   #a8a398;
+  --rand:          #34322d;
+  --vlak:          #2b2a26;
+  --zoek:          #242320;
+  --info-bg: #1b2633;  --info-rand: #2c4058;  --info-tekst: #a9c8ef;
+  --tip-bg:  #1b2a1e;  --tip-rand:  #2e4a33;  --tip-tekst:  #a7d8ae;
+  --let-bg:  #2d2713;  --let-rand:  #4d421c;  --let-tekst:  #ecd58c;
+  --bes-bg:  #262033;  --bes-rand:  #3e3354;  --bes-tekst:  #cdbcef;
+  --ref-bg:  #2e1d1a;  --ref-rand:  #4f302a;  --ref-tekst:  #f0b7aa;
+}

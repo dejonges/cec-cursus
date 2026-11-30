@@ -1,0 +1,643 @@
+% Lesson 4 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Reactors, recycle and optimisation}
+\label{ch:L4}
+%==============================================================================
+
+\begin{objectives}
+You learn which reactor block to choose for which situation: from a simple stoichiometric reactor with a known conversion to a plug flow reactor with kinetics. You enter a rate expression in a reaction set and calculate conversion and residence time. You then combine reactor and separation into a complete process: you learn how Aspen Plus converges a recycle, why a gas recycle needs a purge, and how to let Aspen Plus optimise a process under constraints.
+\end{objectives}
+
+\section{Material balance with reactions}
+\label{sec:4.1}
+
+For a reactor with one or more reactions $j$, the material balance of component $i$ is written with the extent of reaction $\xi_j$ and the stoichiometric coefficient $\nu_{ij}$ (negative for reactants, positive for products):
+
+\begin{equation*}
+\sum_{in} \dot n_i - \sum_{out} \dot n_i + \sum_{j} \nu_{ij}\,\xi_j = 0 \tag{4.1}
+\end{equation*}
+
+The conversion of a reactant A is
+
+\begin{equation*}
+X_A = \frac{\dot n_{A,in} - \dot n_{A,out}}{\dot n_{A,in}} \tag{4.2}
+\end{equation*}
+
+The reactor blocks differ in how they determine $\xi_j$: from a given conversion, from chemical equilibrium, or from kinetics and reactor volume.
+
+\section{Reactor blocks in Aspen Plus}
+\label{sec:4.2}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
+\toprule
+\textbf{Type} & \textbf{Block} & \textbf{You specify} & \textbf{Use when} \\
+\midrule
+Balance-based & \textbf{RStoic} & Stoichiometry and conversion or extent per reaction & Stoichiometry and conversion are known, kinetics are not \\
+ & \textbf{RYield} & Yield distribution of the products & Stoichiometry is unknown or complex (e.g. cracking), but yields are known \\
+Equilibrium & \textbf{REquil} & Stoichiometry of the reactions & Reactions are known and reach chemical equilibrium \\
+ & \textbf{RGibbs} & Only the possible products & Stoichiometry unknown; equilibrium by minimisation of Gibbs free energy, including phase equilibrium \\
+Kinetic & \textbf{RCSTR} & Volume (or residence time) and a reaction set & Continuous stirred tank reactor \\
+ & \textbf{RPlug} & Length, diameter, number of tubes and a reaction set & Plug flow (tubular) reactor \\
+ & \textbf{RBatch} & Reaction set, stop criterion and cycle times & Batch reactor \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}
+Start simple. In a first flowsheet an RStoic with an estimated conversion is often enough to get the mass balance right. Replace it by RGibbs, RPlug or RCSTR once you need equilibrium or the reactor size.
+\end{tip}
+
+\subsection{How RGibbs works}
+
+RGibbs needs no reactions. It searches for the outlet composition with the lowest total Gibbs energy at the reactor temperature (or heat duty) and pressure, with one constraint: the number of atoms of each element stays the same. At that minimum the mixture is in chemical and phase equilibrium. Every component in the component list is a possible product (\emph{Products} tab: by default RGibbs considers all components as products; you can also select them yourself). In Example 4.2 you only enter $\mathrm{N_2}$, $\mathrm{H_2}$, $\mathrm{NH_3}$ and $\mathrm{CO_2}$, and RGibbs finds by itself how much ammonia forms until $\mathrm{N_2 + 3\,H_2 \rightleftharpoons 2\,NH_3}$ is in equilibrium. Points to watch:
+
+\begin{itemize}
+\item RGibbs can only form components that are in the list. Here $\mathrm{CO_2}$ stays $\mathrm{CO_2}$, because C and O appear in no other component. If you add $\mathrm{CH_4}$ and $\mathrm{H_2O}$, RGibbs also forms methane and water ($\mathrm{CO_2 + 4\,H_2 \rightleftharpoons CH_4 + 2\,H_2O}$). Only add the products that can really form.
+\item The result is the thermodynamic equilibrium. RGibbs knows nothing about the rate of reaction: a real reactor with too little catalyst or residence time stays below equilibrium. With the option to restrict the chemical equilibrium you can then specify a temperature approach to equilibrium or fix the extent of a reaction.
+\item You specify the pressure and either the temperature or the heat duty (0 for an adiabatic reactor).
+\end{itemize}
+
+\section{Kinetics: reaction sets}
+\label{sec:4.3}
+
+The kinetic reactors (RCSTR, RPlug, RBatch) need a \textbf{reaction set} (\emph{Reactions} in the navigation pane). For most homogeneous reactions you use the type \textbf{POWERLAW}:
+
+\begin{equation*}
+r = k \, e^{-E/RT} \prod_i C_i^{\,a_i} \tag{4.3}
+\end{equation*}
+
+with $k$ the pre-exponential factor, $E$ the activation energy and $a_i$ the order with respect to component $i$. Points to watch:
+
+\begin{itemize}
+\item the \textbf{concentration basis} (\emph{Molarity}, \emph{Partial pressure}, ...) must match the units of $k$;
+\item the \textbf{phase} in which the reaction takes place (liquid or vapour);
+\item the \textbf{units} of $E$ (Aspen Plus often uses kJ/kmol or cal/mol);
+\item if you enter a reference temperature $T_0$, Aspen Plus uses a modified form of the Arrhenius equation; leave $T_0$ empty for the standard form.
+\end{itemize}
+
+\subsection{Reversible reactions}
+
+A reversible reaction $\mathrm{A + B \rightleftharpoons R + S}$ runs in both directions at the same time. The net rate is the forward rate minus the reverse rate:
+
+\[
+r = k_f\,C_A C_B - k_r\,C_R C_S
+\]
+
+At chemical equilibrium both rates are equal, so $r = 0$ and the equilibrium constant follows from the two rate constants: $K_e = C_R C_S/(C_A C_B) = k_f/k_r$. Far from equilibrium (little product) the forward term dominates; close to equilibrium the net rate goes to zero and an ever larger reactor gives hardly any extra conversion. The activation energies of the two directions differ by the heat of reaction ($E_f - E_r = \Delta H_r$): for an exothermic reaction $K_e$ decreases with temperature, for an endothermic one it increases. If both directions have the same $E$, $K_e$ does not depend on temperature (a reaction with a heat of reaction of about zero).
+
+In Aspen Plus you enter a reversible POWERLAW reaction as one reaction of type \emph{Reversible}, or as two separate kinetic reactions (forward and reverse), each with its own $k$, $E$ and orders. The units of $k$ follow from the concentration basis and the overall order: with basis \emph{Molarity} in SI units the rate is in kmol/(m³·s) and the concentrations in kmol/m³, so for a second-order term $k$ is in m³/(kmol·s).
+
+For heterogeneous catalysis Aspen Plus offers the type \textbf{LHHW} (Langmuir–Hinshelwood–Hougen–Watson).
+
+\section{Batch reactors}
+\label{sec:4.4}
+
+Aspen Plus is a steady-state simulator, while a batch reactor is dynamic. \textbf{RBatch} solves this with holding tanks: a continuous feed is collected in a tank, the batch reaction runs, and the product is discharged continuously from a second tank. You specify a stop criterion (e.g. a conversion or a time) and the cycle times; under \emph{Profiles} you find the composition and temperature as a function of time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-1}
+\caption{RBatch model boundary: the continuous feed is collected in a feed holding tank, reacts batchwise in the reactor until the stop criterion is reached, and leaves continuously from the product holding tank. Outside the block the flowsheet stays steady state.}
+\label{fig:4.1}
+\end{figure}
+
+\begin{example}{Toluene hydrodealkylation in a tubular reactor}
+\textbf{Problem:}
+
+Toluene hydrodealkylation to benzene is given by the reaction
+
+\[
+\mathrm{C_6H_5CH_3 + H_2 \rightarrow C_6H_6 + CH_4}
+\]
+
+The rate of reaction (Zimmerman and York) is $r = k\,e^{-E/RT}\,C_T\,C_H^{0.5}$ with $k = 3\cdot10^{10}$ and $E$ = 209 213 kJ/kmol. The reactor feed contains 70 kmol/h toluene, 370 kmol/h $\mathrm{H_2}$, 160 kmol/h $\mathrm{CH_4}$ and 4 kmol/h benzene and enters at 750 °C and 26 bar. The reaction is exothermic, but the reactor temperature is kept at 815 °C. Consider a multitube reactor with a length of 10 m and 500 tubes with an inner diameter of 0.02 m. Calculate (a) the composition of the products, (b) the conversion and (c) the residence time.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: TOLUENE, $\mathrm{H_2}$, BENZENE, $\mathrm{CH_4}$. Property method: PENG-ROB (gas phase at high temperature and pressure).
+\item Reaction set (POWERLAW, vapour phase, \emph{Molarity} basis): toluene + $\mathrm{H_2}$ → benzene + $\mathrm{CH_4}$, order 1 in toluene and 0.5 in $\mathrm{H_2}$, $k$ and $E$ as given.
+\item Flowsheet: feed → \textbf{RPlug}. Type: \emph{Reactor with specified temperature}, 815 °C. Configuration: multitube, 500 tubes, length 10 m, diameter 0.02 m.
+\item Conversion from eq. 4.2; the residence time is reported under \emph{Results}.
+\end{enumerate}
+
+\textbf{Result:}
+
+(a) Composition of the feed and the products:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\toprule
+\textbf{Component} & \textbf{Feed (kmol/h)} & \textbf{Product (kmol/h)} & \textbf{Feed (mole fraction)} & \textbf{Product (mole fraction)} \\
+\midrule
+Toluene & 70.00 & 4.11 & 0.1159 & 0.0068 \\
+$\mathrm{H_2}$ & 370.00 & 304.11 & 0.6126 & 0.5035 \\
+Benzene & 4.00 & 69.89 & 0.0066 & 0.1157 \\
+$\mathrm{CH_4}$ & 160.00 & 225.89 & 0.2649 & 0.3740 \\
+\textbf{Total} & \textbf{604.00} & \textbf{604.00} & \textbf{1} & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The total molar flow does not change, because the reaction has as many moles on both sides. 65.89 kmol/h toluene reacts, and $\mathrm{H_2}$, benzene and $\mathrm{CH_4}$ change by exactly the same amount.
+
+(b) Conversion of toluene (eq. 4.2, calculated with a Calculator block): $X_T = (70.00 - 4.11)/70.00 = 0.94$.
+
+(c) Residence time: 2.67 s. Check: reactor volume $500 \cdot \frac{\pi}{4}\cdot 0.02^2 \cdot 10 = 1.57\ \text{m}^3$, and the ideal-gas volumetric flow at 815 °C and 26 bar is about 0.58 m³/s, which gives about 2.7 s.
+
+The composition profile along the reactor is shown in Figure~\ref{fig:4.2} (\emph{RPlug – Profiles}). Most of the toluene reacts in the first metres, where its concentration is highest; towards the outlet the rate drops and the curves flatten.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-2}
+\caption{Mole fractions of toluene and benzene along the RPlug reactor of Example 4.1 (Aspen Plus, \emph{RPlug – Profiles}): toluene drops from 0.116 to 0.007, benzene rises from 0.007 to 0.116.}
+\label{fig:4.2}
+\end{figure}
+\end{example}
+
+\begin{tip}
+\textbf{Note – set the reacting phase to Vapor.} In a POWERLAW reaction set the \emph{Reacting phase} is \emph{Liquid} by default. The reactor contents here are a gas at 815 °C and 26 bar, so with the default no reaction takes place: the outlet equals the feed. Change the reacting phase to \emph{Vapor} in the reaction set before you run.
+\end{tip}
+
+\section{Recycles and convergence}
+\label{sec:4.5}
+
+A reactor rarely converts all of its feed. In a real process the unconverted reactants are separated from the products and sent back to the reactor: a \textbf{recycle}. In a sequential modular simulator a recycle stream is unknown when it is needed (see Lesson 1 and the tear stream in Lesson 2, section 2.9). Aspen Plus solves this by \textbf{tearing} the recycle:
+
+\begin{enumerate}
+\item Aspen Plus picks a \textbf{tear stream} in the loop (you can also choose it yourself under \emph{Convergence – Tear}).
+\item It starts from an estimate of that stream (zero, or the values you enter).
+\item It calculates around the loop and compares the calculated tear stream with the estimate.
+\item It updates the estimate and repeats until the difference is below the tolerance.
+\end{enumerate}
+
+\subsection{Convergence methods}
+
+The method that updates the estimate is chosen under \emph{Convergence – Conv Options}:
+
+\begin{itemize}
+\item \textbf{Direct substitution}: the calculated tear stream becomes the next estimate. Stable, but slow: if a fraction $f$ of a component goes around the loop on every pass, the error only shrinks by a factor $f$ per iteration. With $f$ = 0.95 that takes about 180 iterations for a tolerance of $10^{-4}$.
+\item \textbf{Wegstein} (default): accelerates direct substitution by extrapolating from the last two iterations. Aspen Plus uses a \emph{bounded} Wegstein method, with the acceleration parameter between −5 and 0, and by default at most 30 iterations.
+\item \textbf{Broyden} and \textbf{Newton}: quasi-Newton methods that can solve tear streams and design specs together. More robust for strongly coupled loops and for loops with a design spec, but each iteration costs more.
+\end{itemize}
+
+Most convergence problems are not caused by the method, but by a block specification that cannot be met: a split, a purity or a temperature that is impossible with the streams that arrive. Check the blocks in the loop before you change the convergence method.
+
+\subsection{Why a recycle needs a purge}
+
+A component that enters with the feed, does not react and does not leave with a product (an inert such as $\mathrm{N_2}$ or argon, or a light by-product) can only leave the process through a \textbf{purge}: a small fraction $p$ of the recycle that is removed from the process. At steady state the inert balance over the whole process is
+
+\begin{equation*}
+\dot n_{I,feed} = p\,\dot n_{I,loop} \quad\Rightarrow\quad \dot n_{I,loop} = \frac{\dot n_{I,feed}}{p} \tag{4.4}
+\end{equation*}
+
+Without a purge ($p$ = 0) the inert has no way out: eq. 4.4 has no solution, there is no steady state, the recycle flows never settle and Aspen Plus stops at the maximum number of iterations. The purge fraction is a trade-off:
+
+\begin{itemize}
+\item a \textbf{small purge} gives a large inert flow in the loop: larger equipment, more compression work and a lower partial pressure of the reactants;
+\item a \textbf{large purge} throws away valuable reactant together with the inert.
+\end{itemize}
+
+Example 4.3 shows this trade-off with a sensitivity analysis on the purge fraction.
+
+\subsection{Conversion per pass and overall conversion}
+
+With a recycle there are two conversions, depending on where you draw the balance.
+
+The \textbf{conversion per pass} (single-pass conversion) is the conversion over the reactor alone, for one passage of the reactor feed. It is eq. 4.2 applied to the reactor inlet, which is the fresh feed plus the recycle:
+
+\begin{equation*}
+X_{pass} = \frac{\dot n_{A,reactor\,in} - \dot n_{A,reactor\,out}}{\dot n_{A,reactor\,in}} \tag{4.5}
+\end{equation*}
+
+The \textbf{overall conversion} is the conversion over the whole process, based on the fresh feed. Reactant that is recycled is not lost, so only what leaves the process (in the purge or with the products) counts as unconverted:
+
+\begin{equation*}
+X_{overall} = \frac{\dot n_{A,fresh} - \dot n_{A,leaving\,process}}{\dot n_{A,fresh}} \tag{4.6}
+\end{equation*}
+
+The conversion per pass is set by the reactor (kinetics, equilibrium, volume); the overall conversion is set by the separation and the purge. A recycle makes it possible to combine a low conversion per pass with a high overall conversion. In Example 4.3 only 5 \% of the ethylene reacts per pass, yet the overall conversion of ethylene is about 84 \% (with a purge fraction of 0.01): the 16 \% that is not converted leaves with the purge.
+
+The conversion per pass also sets the size of the loop. If a fraction $X_{pass}$ of a reactant converts per pass and nearly all of the rest is recycled, the reactor feed is about $1/X_{pass}$ times the fresh feed: with 5 \% conversion per pass the reactor sees about 20 times the fresh feed. Such a loop converges slowly with direct substitution, so a good initial estimate of the tear stream really pays off.
+
+\subsection{Simple separators: Sep and Sep2}
+
+To study a recycle you often only need the mass balance of the separation section. For that, Aspen Plus has two black-box separators:
+
+\begin{itemize}
+\item \textbf{Sep} – you give, for every component, the split fraction to each outlet;
+\item \textbf{Sep2} – you give flows, purities or recoveries for two outlets.
+\end{itemize}
+
+These blocks satisfy the mass balance, but do not check whether the separation is thermodynamically possible, and give no information on equipment size or energy use (unless you specify the outlet conditions). Use them as a placeholder, and replace them by a rigorous model (RadFrac, Extract, ...) once you know which separations are needed.
+
+\begin{tip}
+\textbf{Tips for convergence}
+
+\begin{itemize}
+\item Converge the flowsheet with the recycle \textbf{open} first, and use the open recycle stream as the initial estimate of the tear stream. Then close the loop.
+\item Give a good estimate for the tear stream (e.g. from a run without recycle).
+\item Add design specs only after the recycle converges on its own.
+\item If the iterations stop at the maximum number, increase it under \emph{Convergence – Conv Options}, or switch to Broyden.
+\item Always add a \textbf{purge} to a gas recycle: inerts that enter with the feed and do not react or leave in a product will otherwise accumulate without limit, and the loop cannot converge.
+\item If the run fails, look in the \emph{Control Panel} at which loop or block does not converge, and at the convergence history.
+\end{itemize}
+\end{tip}
+
+\begin{example}{The ammonia process}
+\textbf{Problem:}
+
+The feed to the process is nitrogen, hydrogen and a small amount of carbon dioxide (left over from the hydrogen production). The feed is mixed with a recycle stream, heated to the reactor temperature and sent to the reactor. The reactor feed is roughly a 3:1 mixture of hydrogen and nitrogen, with some ammonia. The reaction is limited by equilibrium, so the conversion is not known: it is found by solving the equilibrium (RGibbs, see section 4.2). The pressure is high because that favours the reaction; the temperature is high for a fast reaction, even though that limits the conversion. The reactor outlet is cooled and sent to a vapour–liquid separator (Flash2) where most of the ammonia condenses and is removed as a liquid. The vapour is recycled and compressed back to the reactor pressure. A small part of the recycle is bled off as a purge to prevent the build-up of impurities.
+
+The process feed enters at 80 °F and 300 psia and contains (lbmol/h): nitrogen 100, hydrogen 300, ammonia 0 and carbon dioxide 1. It is compressed to 4000 psia in an isentropic compressor, mixed with the recycle and heated to the reactor temperature of 900 °F. The reactor is adiabatic (no heat duty) with a pressure drop of 30 psi; the outlet composition follows from minimising the Gibbs free energy. The outlet is cooled to 80 °F and the vapour and liquid are separated. 1 \% of the vapour is purged (split fraction 0.01); the rest is recompressed from 3970 to 4000 psia in the recycle compressor. Use NRTL (justified afterwards by comparing with data).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-3}
+\caption{Ammonia process flowsheet of Example 4.2 (after Finlayson, Figure 7.1): feed compressor (Compr), mixer, heater, RGibbs reactor, cooler and Flash2; the vapour is recycled through an FSplit (purge) and a recycle compressor.}
+\label{fig:4.3}
+\end{figure}
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: $\mathrm{N_2}$, $\mathrm{H_2}$, $\mathrm{NH_3}$, $\mathrm{CO_2}$. Blocks (Figure~\ref{fig:4.3}): a compressor (\textbf{Compr}) for the feed, Mixer, Heater, \textbf{RGibbs} reactor, cooler, \textbf{Flash2}, FSplit (purge) and recycle compressor (Compr).
+\item RGibbs: pressure drop 30 psi and heat duty 0 (adiabatic). No reactions are entered: RGibbs finds the equilibrium composition itself (section 4.2).
+\item Close the recycle and run. Aspen Plus picks the tear stream itself and converges from a zero estimate: with a purge of 1 \% no initial estimate is needed. Follow the convergence in the Control Panel.
+\item If the Control Panel warns that the mass balance does not close, tighten the tear tolerance under \emph{Convergence – Conv Options – Defaults} (e.g. from $10^{-4}$ to $10^{-6}$), change the convergence method to \emph{Direct} and run again.
+\item Examine the ammonia production, the purge losses and the $\mathrm{CO_2}$ build-up in the loop.
+\end{enumerate}
+
+\textbf{Result} (Aspen Plus, in SI units):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}}
+\toprule
+\textbf{Stream} & \textbf{Temperature (°C)} & \textbf{Pressure (bar)} & \textbf{Mole flow (kmol/h)} \\
+\midrule
+Feed & 26.7 & 20.7 & 181.9 \\
+After feed compressor & 477.1 & 275.8 & 181.9 \\
+Reactor inlet (after heater) & 482.2 & 275.8 & 1332.1 \\
+Reactor outlet & 592.8 & 273.7 & 1248.9 \\
+Liquid ammonia (Flash2) & 26.7 & 273.7 & 87.1 \\
+Purge & 26.7 & 273.7 & 11.6 \\
+Recycle (after compressor) & 27.6 & 275.8 & 1150.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item The reaction $\mathrm{N_2 + 3\,H_2 \rightleftharpoons 2\,NH_3}$ removes two moles per two moles of ammonia, so the 83.2 kmol/h drop in mole flow over the reactor equals the ammonia formed. That is about 92 \% of the nitrogen in the feed (45.4 kmol/h $\mathrm{N_2}$, so at most 90.7 kmol/h $\mathrm{NH_3}$); the rest leaves with the purge or dissolved in the product.
+\item The adiabatic reactor heats up by 110 K (482 → 593 °C), which limits the equilibrium conversion per pass: the reactor feed is 7.3 times the fresh feed.
+\item Mass balance: 1565 kg/h feed = 1502 kg/h liquid ammonia + 63 kg/h purge.
+\item The single compressor heats the feed to 477 °C. In practice the feed is compressed in several stages with intercooling.
+\item $\mathrm{CO_2}$ only leaves with the purge or dissolved in the liquid, so by eq. 4.4 the loop carries at most $0.45/0.01 \approx 45$ kmol/h $\mathrm{CO_2}$.
+\end{itemize}
+\end{example}
+
+\begin{example}{Ethanol from ethylene: a recycle with a purge}
+\textbf{Problem:}
+
+Synthetic ethanol is made by vapour-phase hydration of ethylene, with a conversion of 5 \% of the ethylene per pass:
+
+\[
+\mathrm{C_2H_4 + H_2O \rightarrow C_2H_5OH}
+\]
+
+The ethylene feed (100 kmol/h) contains 97 mol\% ethylene, 2.9 mol\% acetylene and 0.1 mol\% inert gas ($\mathrm{N_2}$). The acetylene reacts with water to acetaldehyde, with a conversion of 50 \% of the acetylene per pass:
+
+\[
+\mathrm{C_2H_2 + H_2O \rightarrow CH_3CHO}
+\]
+
+The ethylene feed is mixed with fresh water and with a recycle stream and sent to the reactor. The reactor effluent is cooled and the liquids (water, ethanol, acetaldehyde) are separated from the gases (ethylene, acetylene, $\mathrm{N_2}$); assume a perfect split. The gases are recycled, and a purge removes the inert gas. At the reactor inlet the molar ratio of water to ethylene must be 0.6.
+
+Conditions:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Stream or block} & \textbf{Temperature} & \textbf{Pressure} \\
+\midrule
+Ethylene feed (gas) & 25 °C & 70 bar \\
+Fresh water (liquid) & 25 °C & 70 bar \\
+Reactor (RStoic) & 250 °C & 70 bar \\
+Separator (Sep), after cooling & 40 °C & 70 bar \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No pressure drops. Use the property method \textbf{NRTL-RK}: NRTL for the polar liquid (water, ethanol, acetaldehyde) and Redlich–Kwong for the vapour.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-4}
+\caption{Ethanol from ethylene (Example 4.3): mixer, RStoic, Sep with a perfect split, and a gas recycle with a purge. A Calculator sets the fresh water flow; the purge fraction is set in the FSplit.}
+\label{fig:4.4}
+\end{figure}
+
+\begin{enumerate}
+\item Use a purge fraction of 0.01. How many iterations does Aspen Plus need? Compare Wegstein with direct substitution. How large is the ethylene flow into the reactor compared with the fresh ethylene?
+\item Run a sensitivity analysis on the purge fraction (0.01–0.1) and plot the ethylene loss and the recycle flow. Explain the trade-off.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: ETHYLENE, ACETYLENE, NITROGEN, WATER, ETHANOL, ACETALDEHYDE. Property method NRTL-RK; feeds and blocks as in the table. The questions are about the mass balance, so the temperatures and pressures only affect the duties, not the flows: the Sep block imposes the split.
+\item Flowsheet (Figure~\ref{fig:4.4}): Mixer → \textbf{RStoic} (two reactions: fractional conversion 0.05 of ethylene and 0.5 of acetylene) → \textbf{Sep} (split fraction 1 to the gas outlet for ethylene, acetylene and $\mathrm{N_2}$, 0 for the other components) → \textbf{FSplit} (purge fraction) → recycle to the Mixer. Give the purge a split fraction from the start (0.01): the $\mathrm{N_2}$ has no other way out of the process, so without a purge there is no steady state and the loop cannot converge (eq. 4.4).
+\item Fresh water: a \textbf{Calculator} sets the water feed to 0.6 times the ethylene entering the reactor (fresh ethylene + ethylene in the recycle). All water leaves with the liquid, so all water at the reactor inlet is fresh water.
+\begin{itemize}
+\item \emph{Define}: FEETH = mole flow of ethylene in the ethylene feed (import), RECETH = mole flow of ethylene in the recycle after the FSplit (import), WATER = total mole flow of the fresh water stream (export).
+\item \emph{Calculate} (Fortran): WATER = 0.6*(FEETH + RECETH).
+\item \emph{Sequence}: execute before the Mixer, so that the Calculator is part of the loop and uses the current recycle on every iteration. Give the water stream an initial flow of about 1000 kmol/h.
+\end{itemize}
+\item Question 1: select the recycle as tear stream under \emph{Convergence – Tear} and enter the hand-calculated recycle (below) as its initial estimate (\emph{Streams} – recycle – \emph{Input}): 1533 kmol/h ethylene, 2.84 kmol/h acetylene and 9.9 kmol/h $\mathrm{N_2}$. This step is required: without it the loop does not converge. Run with the default Wegstein method, then switch the tear method to direct substitution under \emph{Convergence – Conv Options} and change the maximum number of flowsheet evaluations for this method to 1000. Use \emph{Reinitialize} before each run, so that every method starts from the same estimate. To see why the estimate matters, also run once from a zero estimate.
+\item Question 2: \textbf{sensitivity analysis} with the purge fraction as varied variable (0.01–0.1), starting from the converged case of question 1; tabulate the ethylene in the purge and the recycle flow.
+\end{enumerate}
+
+\textbf{Result:}
+
+\textbf{Question 1} ($p$ = 0.01, starting from the hand-calculated recycle as initial estimate): Wegstein converges in 3 iterations, direct substitution in 4. The count is this low because the initial estimate is already (almost) the solution: for a perfect split the hand calculation is exact. Without the initial estimate (starting from zero) the loop does not converge: Aspen Plus stops at the maximum number of iterations (see \emph{Why the loop converges so slowly} below). The main flows:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Stream} & \textbf{Mole flow (kmol/h)} & \textbf{Note} \\
+\midrule
+Ethylene feed & 100 & fresh feed \\
+Fresh water & 978 & set by the Calculator, 0.6 × 1630 \\
+Reactor feed & 2624 & fresh + recycle + water \\
+Recycle & 1546 & of which 1533 ethylene \\
+Purge & 15.6 & of which 15.5 ethylene \\
+Liquid product & 978 & water, ethanol, acetaldehyde \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ethylene into the reactor is 1630 kmol/h, 16.8 times the fresh ethylene. The liquid product equals the fresh water, because each reaction converts one mole of water into one mole of ethanol or acetaldehyde.
+
+\begin{itemize}
+\item Question 2: the sensitivity analysis converges for every purge fraction between 0.01 and 0.1 (step 0.001). A selection:
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}}
+\toprule
+\textbf{Purge fraction} & \textbf{Ethylene in recycle (kmol/h)} & \textbf{Ethylene in purge (kmol/h)} & \textbf{Ethylene into reactor (kmol/h)} & \textbf{Ethanol (kmol/h)} & \textbf{Overall ethylene conversion} \\
+\midrule
+0.01 & 1533.0 & 15.5 & 1630.0 & 81.5 & 84.0 \% \\
+0.02 & 1308.8 & 26.7 & 1405.8 & 70.3 & 72.5 \% \\
+0.03 & 1138.7 & 35.2 & 1235.7 & 61.8 & 63.7 \% \\
+0.05 & 897.9 & 47.3 & 994.9 & 49.7 & 51.3 \% \\
+0.07 & 735.7 & 55.4 & 832.7 & 41.6 & 42.9 \% \\
+0.10 & 572.1 & 63.6 & 669.1 & 33.5 & 34.5 \% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ethylene into the reactor is the fresh ethylene (97 kmol/h) plus the recycle, the ethanol is 5 \% of that, and the overall conversion follows from eq. 4.6 with the purge as the only ethylene loss. A larger purge makes the loop smaller (the recycle drops from 1533 to 572 kmol/h ethylene, so smaller equipment and less compression), but it throws away much more ethylene: at $p$ = 0.1 almost two thirds of the fresh ethylene leaves with the purge and the ethanol production drops from 81.5 to 33.5 kmol/h. The best purge fraction is a compromise between raw-material loss and the size of the loop. The two curves are shown in Figure~\ref{fig:4.5}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-5}
+\caption{Sensitivity analysis of Example 4.3 (Aspen Plus): the ethylene in the recycle (left axis) falls and the ethylene lost in the purge (right axis) rises as the purge fraction increases from 0.01 to 0.1. A larger purge shrinks the loop but wastes more ethylene.}
+\label{fig:4.5}
+\end{figure}
+
+\textbf{Check by hand} (perfect split, eq. 4.4). The ethylene flow into the reactor is $97/(0.05 + 0.95\,p)$ kmol/h and the $\mathrm{N_2}$ flow is $0.1/p$ kmol/h.
+
+\begin{itemize}
+\item With $p$ = 0.01: 1630 kmol/h ethylene into the reactor (16.8 times the fresh ethylene), 10 kmol/h $\mathrm{N_2}$ (ratio 0.006), 81.5 kmol/h ethanol and 15.5 kmol/h ethylene lost with the purge.
+\end{itemize}
+
+\textbf{Why the loop converges so slowly.} $\mathrm{N_2}$ only leaves through the purge, so with $p$ = 0.01 99 \% of it goes around the loop on every pass ($f$ = 0.99). With direct substitution the error then shrinks by only 1 \% per iteration: from a zero estimate it takes several hundred iterations. The bounded Wegstein method (acceleration parameter ≥ −5) reduces the factor to about 0.94, which still needs more than the default 30 iterations. With the hand-calculated recycle as initial estimate the loop converges in a few iterations. The smaller the purge, the slower the loop; a larger purge converges faster, which is why the sensitivity analysis of question 2 starts at $p$ = 0.01 and goes up.
+\end{example}
+
+\section{Optimisation}
+\label{sec:4.6}
+
+With a sensitivity analysis you vary one variable at a time and look at the result yourself. In optimisation you let the computer search for the \textbf{best} set of values, for several variables at once, while respecting the limits of the process. Every optimisation problem, in Aspen Plus or elsewhere, has three parts:
+
+\begin{itemize}
+\item \textbf{Decision variables} $x$: the quantities you are free to choose, each between a lower and an upper bound. Examples: a reactor volume or temperature, a reflux ratio, a purge fraction.
+\item \textbf{Objective function} $f(x)$: one number that you minimise or maximise. Examples: the profit per hour, the total utility cost in \$/h (with the utilities of Lesson 3, section 3.5), the energy use.
+\item \textbf{Constraints}: conditions the solution must satisfy. \emph{Equality} constraints $h(x) = 0$ (e.g. the mass and energy balances, which the flowsheet itself takes care of) and \emph{inequality} constraints $g(x) \le 0$ (e.g. a product purity of at least 98 mol\%, a maximum temperature, a maximum steam supply).
+\end{itemize}
+
+In mathematical form:
+
+\begin{equation*}
+\min_{x}\ f(x) \quad \text{subject to} \quad h(x) = 0,\quad g(x) \le 0,\quad x_{L} \le x \le x_{U} \tag{4.7}
+\end{equation*}
+
+(a maximisation is the minimisation of $-f$). All points $x$ that satisfy the constraints together form the \textbf{feasible region}. The optimum is the best point inside that region. A constraint that holds with the equals sign at the optimum (e.g. the purity is exactly 98 mol\%) is called \textbf{active}: it limits the result, and relaxing it would improve the objective. A constraint that is not active could be removed without changing the optimum.
+
+\subsection{Linear programming}
+
+The simplest and best-known class of optimisation problems is \textbf{linear programming} (LP): the objective function and all constraints are linear in the variables,
+
+\begin{equation*}
+\max_{x}\ c^{T}x \quad \text{subject to} \quad A\,x \le b,\quad x \ge 0 \tag{4.8}
+\end{equation*}
+
+with $c$ the profit (or cost) per unit of each variable, and each row of $A\,x \le b$ a limited resource: a capacity, a raw-material supply, a utility. LP is widely used in the process industry for production planning, refinery and blending problems, and scheduling, often with thousands of variables. You may know it from the Solver in Excel.
+
+The feasible region of an LP is a polygon (in two variables) or a polyhedron (in more variables), bounded by straight lines or flat planes. Because the objective is linear, its value keeps improving in one direction, so the optimum always lies at a \textbf{vertex} (corner point) of the feasible region. The \textbf{simplex method} uses this: it starts at a vertex and moves along the edges to a neighbouring vertex with a better objective, until no neighbour is better. An LP optimum is always the global optimum.
+
+\begin{workedexample}{a small LP}
+A plant makes two products from the same reactor. Product 1 earns 300 \$/t and product 2 earns 200 \$/t. The reactor can process at most 10 t/h in total, and product 1 needs 2 t steam per t product, product 2 needs 1 t steam per t, with 16 t/h steam available. How much of each product ($x_1$, $x_2$ in t/h) should be made?
+
+\[
+\max\ 300\,x_1 + 200\,x_2 \quad \text{subject to} \quad x_1 + x_2 \le 10,\quad 2\,x_1 + x_2 \le 16,\quad x_1, x_2 \ge 0
+\]
+
+The feasible region has four vertices. Evaluating the profit at each of them:
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Vertex ($x_1$, $x_2$)} & \textbf{Profit (\$/h)} \\
+\midrule
+(0, 0) & 0 \\
+(8, 0) & 2400 \\
+(0, 10) & 2000 \\
+(6, 4) & \textbf{2600} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The optimum is 6 t/h of product 1 and 4 t/h of product 2. Both constraints are active: the reactor runs at full capacity and all steam is used. One more t/h of steam would increase the profit by 100 \$/h (the \emph{shadow price} of steam), which tells you what extra steam is worth.
+\end{workedexample}
+
+\subsection{Nonlinear optimisation in Aspen Plus}
+
+A process model is not linear: vapour–liquid equilibrium, reaction rates, the Arrhenius equation and cost correlations such as $V^{0.6}$ are all nonlinear. The feasible region then has curved boundaries, and the optimum is no longer necessarily at a vertex: it can lie inside the region, where the objective has a maximum (as in Example 4.4, where a larger reactor first earns more and then costs more than it earns). The simplex method therefore cannot be used directly.
+
+Aspen Plus solves the problem with \textbf{SQP} (\emph{Sequential Quadratic Programming}). SQP builds on the same idea as LP, but repeats it:
+
+\begin{enumerate}
+\item At the current point, Aspen Plus runs the flowsheet and calculates the objective and the constraints.
+\item It perturbs each decision variable a little and runs the flowsheet again, to estimate the derivatives (the slopes).
+\item With these derivatives it approximates the constraints by straight lines (linear, as in an LP) and the objective by a quadratic function. This approximate subproblem is solved quickly.
+\item Its solution is the next point. Steps 1–3 are repeated until the point no longer changes.
+\end{enumerate}
+
+This has practical consequences:
+
+\begin{itemize}
+\item Every iteration needs several flowsheet runs, so an optimisation takes much longer than a single simulation. Each run must converge, including its recycles: a flowsheet that converges with difficulty will not optimise.
+\item SQP finds a \textbf{local} optimum, close to the starting point. A nonlinear problem can have several local optima, and nothing guarantees that the one found is the best. Start from a good base case.
+\item Derivatives estimated by perturbation are only meaningful if the model responds smoothly. Jumps in the model (a phase that appears or disappears, a block that switches mode) can stop the optimiser.
+\end{itemize}
+
+Optimisation is only as good as the model: start from a converged base case, run a sensitivity analysis first to see where the optimum lies, and use reasonable limits on the variables. In Aspen Plus the three parts of eq. 4.7 are entered in two places: the objective function and the decision variables in an \textbf{Optimization} block (\emph{Model Analysis Tools – Optimization}), and the inequality constraints in a \textbf{Constraint} block (\emph{Model Analysis Tools – Constraint}). The equality constraints are the flowsheet itself.
+
+\begin{procedure}{Step-by-step – an optimisation in Aspen Plus}
+\begin{enumerate}
+\item Converge the base case (with its recycles, Calculators and design specs).
+\item Run a \textbf{sensitivity analysis} first, with the objective function written as an expression directly in its \emph{Tabulate} tab (e.g. MEAC − 400*V**0.6). It shows where the optimum lies and how flat it is.
+\item Create an \textbf{Optimization} block. Copy the \emph{Define} variables from the sensitivity analysis.
+\item Under \emph{Objective \& Constraints}, choose \emph{Maximize} or \emph{Minimize}, write the objective function directly as an expression (the same one as in \emph{Tabulate}), and select the constraints.
+\item Under \emph{Vary}, choose the manipulated variables with lower and upper limits, narrowed around the optimum found in step 2.
+\item Deactivate the sensitivity analysis and run. The iterations of the optimiser (SQP method) are under \emph{Convergence}, in the solver that Aspen Plus creates (e.g. \$OLVER02).
+\item Check whether a variable ended at one of its limits, and which constraints are active. If a limit is active, the limit decides the result, not the objective function.
+\end{enumerate}
+\end{procedure}
+
+\begin{tip}
+A process optimum is often flat: the objective hardly changes around it. A sensitivity analysis shows how much you lose if you operate a little away from the optimum, which the Optimization block alone does not tell you.
+\end{tip}
+
+\begin{example}{Optimising the size of a CSTR}
+\textbf{Problem:}
+
+Ethyl acetate is produced from ethanol and acetic acid in the liquid phase:
+
+\[
+\mathrm{CH_3COOH + C_2H_5OH \rightleftharpoons CH_3COOC_2H_5 + H_2O}
+\]
+
+The reaction takes place in a CSTR at 50 °C and 101 kPa. The ethanol and acetic acid feeds are each 50 kmol/h, at 20 °C and 110 kPa. The rate of reaction is
+
+\[
+r = k\left(C_A C_B - \frac{C_R C_S}{K_e}\right), \qquad k = 1.206\cdot 10^{6}\, e^{-E/RT}
+\]
+
+with the pre-exponential factor $1.206\cdot 10^{6}$ m³/(kmol·s), $E$ = 54 240 kJ/kmol and $K_e$ = 4.5, the equilibrium constant based on molarity. These are the values you enter in Aspen Plus (SI units, concentrations in kmol/m³). A larger reactor gives a higher conversion but costs more, and above about 65 \% conversion the cost rises steeply. For this example, assume that ethyl acetate is worth 1 unit/kg and that the reactor costs $C_R = 400\,V^{0.6}$ units/h, with $V$ in m³. The feeds are fixed, so the cost of the raw materials does not change the optimum.
+
+\begin{enumerate}
+\item Base case with $V$ = 3 m³: what is the ethanol conversion and the ethyl acetate production?
+\item Run a sensitivity analysis on the reactor volume (0.5–6 m³) and plot the conversion and $\text{PROFIT} = C_P - C_R$. Where is the maximum?
+\item Use an Optimization block to maximise PROFIT by varying the reactor volume. Compare with question 2.
+\item Add the constraint that the ethanol conversion must be at least 0.60. Is the constraint active?
+\item Add the reactor temperature (40–70 °C) as a second variable. What happens, and why?
+\end{enumerate}
+
+\tcbline
+
+\textbf{Interpreting the rate equation} (see also section 4.3, \emph{Reversible reactions}):
+
+\begin{itemize}
+\item The first term $k\,C_A C_B$ is the \textbf{forward} reaction (esterification): first order in acetic acid (A) and first order in ethanol (B), second order overall. The second term $k\,C_R C_S/K_e$ is the \textbf{reverse} reaction (hydrolysis of ethyl acetate R by water S). The reverse rate constant is $k_r = k/K_e$.
+\item The concentrations are molarities (kmol/m³), so the rate is in kmol/(m³·s) and $k$ in m³/(kmol·s). At 50 °C: $k = 1.206\cdot10^{6}\,e^{-54\,240/(8.314\cdot 323.15)} \approx 2.0\cdot10^{-3}$ m³/(kmol·s). Check that $E$ is entered in kJ/kmol in Aspen Plus, otherwise $k$ is wrong by orders of magnitude.
+\item Both directions have the same activation energy, so $K_e$ = 4.5 does not change with temperature: a higher temperature only makes the reaction faster, it does not shift the equilibrium. This is why question 5 behaves as it does.
+\item At equilibrium the net rate is zero: $K_e = C_R C_S/(C_A C_B)$. For an equimolar feed without products, $C_R = C_S \propto X$ and $C_A = C_B \propto (1-X)$, so $K_e = X^2/(1-X)^2$ and
+\end{itemize}
+
+\[
+X_{eq} = \frac{\sqrt{K_e}}{1+\sqrt{K_e}} = \frac{2.12}{3.12} = 0.68
+\]
+
+\begin{itemize}
+\item A CSTR operates at the outlet composition, where the net rate is lowest. The closer the conversion comes to $X_{eq}$, the closer the bracket $C_A C_B - C_R C_S/K_e$ is to zero, and the larger the volume needed per extra percent of conversion. That is why the cost rises steeply above about 65 \% conversion. A rough estimate (liquid molar volume about 0.058 m³/kmol, so about 8.6 kmol/m³ of each reactant at the inlet and a residence time of about 0.5 h for 3 m³) gives a conversion of about 0.66 for the base case, already close to equilibrium.
+\end{itemize}
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: ETHANOL, ACETIC-ACID, ETHYL-ACETATE, WATER. Property method NRTL-HOC (Hayden–O'Connell for the dimerisation of acetic acid in the vapour).
+\item Reaction set: POWERLAW, \textbf{reversible}, phase \emph{Liquid}, basis \emph{Molarity}. Forward: $k$ = 1.206·10⁶ m³/(kmol·s), $E$ = 54 240 kJ/kmol, order 1 in acetic acid and ethanol. Reverse: $k$ = 1.206·10⁶/4.5 = 2.68·10⁵ m³/(kmol·s), same $E$, order 1 in ethyl acetate and water. Enter $k$ as \texttt{1.206e6} and \texttt{2.68e5} (positive exponents), $E$ in kJ/kmol, and leave $T_0$ empty.
+\item \textbf{RCSTR}: 50 °C, 101 kPa, valid phases \emph{Liquid-Only}, volume 3 m³.
+\item Sensitivity analysis: vary the reactor volume (\emph{Block-Var}, VOL). Define MEAC = mass flow of ethyl acetate in the product (kg/h), EAIN and EAOUT = mole flows of ethanol in and out, and V = the reactor volume. No Fortran tab is needed: write the expressions directly in the \emph{Tabulate} tab, one per column: MEAC − 400*V**0.6 (PROFIT) and (EAIN − EAOUT)/EAIN (X).
+\item \textbf{Optimization}: same Define variables; under \emph{Objective \& Constraints} maximise the expression MEAC − 400*V**0.6 directly, and vary VOL between 0.5 and 6 m³.
+\item \textbf{Constraint} (\emph{Model Analysis Tools – Constraint}): (EAIN − EAOUT)/EAIN ≥ 0.60. Select it in the Optimization block.
+\item Question 5: in the Optimization block, add the reactor temperature (\emph{Block-Var}, B1, TEMP) as a second \emph{Vary} variable between 40 and 70 °C.
+\end{enumerate}
+
+\textbf{Result} (Aspen Plus):
+
+\textbf{Question 1} (V = 3 m³, 50 °C): ethanol conversion X = 0.658, ethyl acetate ≈ 2898 kg/h (32.9 kmol/h), PROFIT = 2125 units/h. This is close to the hand estimate of 0.66 and to the equilibrium value of 0.68.
+
+\textbf{Question 2} (sensitivity analysis, 0.5–6 m³). A selection:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{V (m³)} & \textbf{X} & \textbf{PROFIT (units/h)} \\
+\midrule
+0.5 & 0.574 & 2263 \\
+0.94 & 0.617 & \textbf{2332} \\
+1.6 & 0.641 & 2292 \\
+3.0 & 0.658 & 2125 \\
+6.0 & 0.669 & 1773 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PROFIT has a maximum of about 2332 units/h at V ≈ 0.94 m³ (Figure~\ref{fig:4.6}). Below that volume, extra volume still adds a lot of conversion; above it, the conversion creeps towards 0.68 while the reactor cost keeps rising. The maximum is flat: between 0.8 and 1.2 m³ PROFIT changes by less than 0.3 \%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-4-6}
+\caption{Sensitivity analysis of Example 4.4 (Aspen Plus, 50 °C): PROFIT (left axis) has a flat maximum at V ≈ 0.94 m³, while the ethanol conversion (right axis) approaches the equilibrium value of 0.68.}
+\label{fig:4.6}
+\end{figure}
+
+\textbf{Question 3} (Optimization, volume only): V = 1.045 m³, X ≈ 0.62, PROFIT ≈ 2331 units/h, residence time 0.18 h. This agrees with the sensitivity analysis within the flat part of the curve: the optimiser stops as soon as the improvement is below its tolerance. The reactor needs a little cooling (−6.0 kW): the heat of reaction is larger than the heat needed to warm the feed from 20 to 50 °C.
+
+\textbf{Question 4} (with the constraint X ≥ 0.60): V = 0.974 m³, X ≈ 0.62. The constraint is \textbf{not active}: the unconstrained optimum already has X ≈ 0.62, so the result is the same as in question 3 (the small difference in V is again the flat optimum). A constraint only changes the result if it cuts off the unconstrained optimum, for example X ≥ 0.64, which would push the volume to about 1.6 m³ and lower PROFIT to about 2292 units/h.
+
+\textbf{Question 5} (volume and temperature): T = \textbf{70 °C} (upper limit) and V = \textbf{0.5 m³} (lower limit). X = 0.639, ethyl acetate 31.9 kmol/h (2815 kg/h), PROFIT ≈ 2551 units/h, residence time 0.08 h, heat duty +69.3 kW. Both decision variables end at a limit: the faster reaction at 70 °C reaches nearly the same conversion in half the volume, so the optimiser makes the reactor as small as allowed. The limits decide the result, not the economics.
+
+\textbf{What to expect:} for an equimolar feed the conversion can never exceed the equilibrium value $X_{eq} = \sqrt{K_e}/(1+\sqrt{K_e}) = 0.68$, so beyond a certain volume the extra reactor only adds cost: PROFIT has a maximum. Because $K_e$ is constant here and $k$ increases with temperature, the temperature goes to its upper limit of 70 °C: the limit, not the economics, decides. In practice the boiling point of the mixture and side reactions set that limit.
+\end{example}
+
+\begin{summary}
+\begin{itemize}
+\item Material balance with extents of reaction: $\sum_{in}\dot n_i - \sum_{out}\dot n_i + \sum_j \nu_{ij}\xi_j = 0$.
+\item RStoic/RYield: conversion or yield known; REquil/RGibbs: equilibrium; RCSTR/RPlug/RBatch: kinetics and reactor size.
+\item Kinetic reactors need a reaction set; watch the concentration basis, the phase and the units of $k$ and $E$.
+\item A reversible reaction has a forward and a reverse term; at equilibrium the net rate is zero and $K_e = k_f/k_r$. Close to equilibrium extra reactor volume gives hardly any extra conversion.
+\item RBatch simulates a batch reactor between holding tanks; look at the profiles over time.
+\item Recycles are solved by tearing; Wegstein by default, Broyden for difficult loops and loops with design specs. Converge with the loop open first.
+\item An inert that does not leave with a product needs a purge: $\dot n_{I,loop} = \dot n_{I,feed}/p$. Without a purge there is no steady state.
+\item Sep and Sep2 close the mass balance without checking feasibility: use them as placeholders.
+\item An optimisation problem has decision variables, an objective function and constraints; a constraint that limits the optimum is active.
+\item In linear programming (LP) everything is linear: the optimum lies at a vertex of the feasible region and is found with the simplex method.
+\item A process model is nonlinear: Aspen Plus uses SQP, which repeatedly linearises the model around the current point. It finds a local optimum and needs a converging flowsheet.
+\item Optimization varies several variables to minimise or maximise an objective function under constraints. Start with a sensitivity analysis and check whether a variable ends at its limit.
+\end{itemize}
+\end{summary}
+
+%------------------------------------------------------------------------------
+\section{Exercises and solutions}
+\label{sec:4-exercises}
+\begingroup\solutionfigures
+\input{Solutions_L4}
+\endgroup

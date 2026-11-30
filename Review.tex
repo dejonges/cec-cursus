@@ -1,0 +1,72 @@
+% Review session – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\renewcommand{\thechapter}{R}
+\chapter{Review session -- practice for the test}
+\label{ch:review}
+%==============================================================================
+
+\begin{objectives}
+A half session to practise on your own before the test. Use the checklist to find your weak spots and work on the practice exercises. Ask questions: this is the last session with guidance.
+\end{objectives}
+
+\section{Checklist: can you do this?}
+\label{sec:R.1}
+
+Tick off what you can do without looking at the course. Go back to the lesson for every item you cannot tick.
+
+\textbf{Lesson 1 – Introduction and physical properties}
+
+\begin{itemize}
+\item[$\square$] Set up a simulation from scratch: components, property method, flowsheet, streams, blocks.
+\item[$\square$] Choose a property method with the selection tree and justify the choice.
+\item[$\square$] Make a Txy or xy diagram and recognise an azeotrope.
+\item[$\square$] Specify a Flash2 and calculate K-values.
+\end{itemize}
+
+\textbf{Lesson 2 – Heat exchangers and pressure changers}
+
+\begin{itemize}
+\item[$\square$] Model a heat exchanger with two Heater blocks and with HeatX.
+\item[$\square$] Use HeatX in design, rating and simulation mode.
+\item[$\square$] Recognise a temperature crossover in a TQ curve.
+\item[$\square$] Model a pump, compressor, turbine and valve; build a closed cycle and calculate a COP.
+\end{itemize}
+
+\textbf{Lesson 3 – Distillation, absorption and design specs}
+
+\begin{itemize}
+\item[$\square$] Design a column with DSTWU and transfer the results to RadFrac.
+\item[$\square$] Interpret RadFrac profiles.
+\item[$\square$] Set up a sensitivity analysis (Vary, Define, Tabulate) and a design spec.
+\item[$\square$] Model an absorber or stripper with RadFrac.
+\item[$\square$] Explain why ordinary distillation cannot cross an azeotrope.
+\item[$\square$] Define utilities and read operating cost and $\mathrm{CO_2}$ emissions.
+\end{itemize}
+
+\textbf{Lesson 4 – Reactors, recycle and optimisation}
+
+\begin{itemize}
+\item[$\square$] Choose the right reactor block for a given problem.
+\item[$\square$] Enter a POWERLAW reaction set with the correct units and concentration basis.
+\item[$\square$] Calculate conversion and residence time.
+\item[$\square$] Converge a flowsheet with a recycle and a purge.
+\item[$\square$] Explain when Sep or Sep2 is good enough.
+\item[$\square$] Set up an optimisation with constraints.
+\end{itemize}
+
+\section{Tips for the test}
+\label{sec:R.2}
+
+\begin{tip}
+\begin{itemize}
+\item Read the whole problem first and sketch the flowsheet on paper before you open Aspen Plus.
+\item Select the correct molecules and write down the property method before you build anything.
+\item Enter the feed streams and check carefully the units of every property.
+\item Build step by step and run after every block. A small converged model is better than a large one that does not run.
+\item Check every answer: mass balance, units, signs (negative work = produced work), and plausibility.
+\item Save your file regularly under a new name.
+\end{itemize}
+\end{tip}
+
+\section{Practice exercises and solutions}
+\input{Solutions_Review}

@@ -1,0 +1,381 @@
+% Exercises and solutions of Lesson 1 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+% \begin{exercise}[title] ... \end{exercise}   problem statement
+% \begin{solution} ... \end{solution}          result and approach (switch \solutionstrue/false in main.tex)
+
+\begin{exercise}[Splitting, heating and mixing a water stream]
+A water stream of 2000 kg/h at 15 °C and 3 bar is divided with an \textbf{FSplit} block: 60 \% goes to branch A, the rest to branch B. Branch A is heated in a \textbf{Heater} to 90 °C without pressure drop. Branch B is expanded over a \textbf{Valve} to 1.5 bar. Both branches are then combined again in a \textbf{Mixer}. Use STEAMNBS as physical model.
+
+\begin{enumerate}
+\item Build the flowsheet and give every stream and block a meaningful name.
+\item Show the temperature and pressure of every stream on the flowsheet (\emph{Modify – Stream Results}).
+\item What is the heater duty? What are the temperature and the pressure of the mixed stream? Explain the outlet pressure of the mixer.
+\item Which split fraction to branch A gives a mixed stream of 50 °C? Find it by trial and error.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result} (hand check with steam tables; \emph{to be confirmed in Aspen Plus}):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}}
+\toprule
+\textbf{Stream} & \textbf{T (°C)} & \textbf{P (bar)} & \textbf{Flow (kg/h)} \\
+\midrule
+Feed, branch A and branch B (after FSplit) & 15 & 3 & 2000 / 1200 / 800 \\
+Branch A after Heater & 90 & 3 & 1200 \\
+Branch B after Valve & ≈ 15 & 1.5 & 800 \\
+Mixed stream & ≈ 60 & 1.5 & 2000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Heater duty ≈ 105 kW. A split fraction of about \textbf{0.47} to branch A gives 50 °C after mixing.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Component WATER, property method STEAMNBS.
+\item Flowsheet: FEED → \textbf{FSplit} SPLIT → A1 → \textbf{Heater} HEAT → A2; SPLIT → B1 → \textbf{Valve} VALVE → B2; A2 + B2 → \textbf{Mixer} MIX → PRODUCT.
+\item SPLIT: split fraction 0.6 for A1. HEAT: 90 °C, pressure 0. VALVE: outlet pressure 1.5 bar. MIX: no input.
+\item After the run: \emph{Modify – Stream Results}, tick Temperature and Pressure.
+\item Heater: $Q = (1200/3600)(377.0 - 63.0) \approx 105$ kW. The split outlets have the same T, P and composition as the feed. The valve hardly changes the temperature of a liquid that does not evaporate.
+\item Mixer: the outlet takes the lowest inlet pressure, 1.5 bar. Energy balance: $h_{mix} = (1200 \cdot 377.0 + 800 \cdot 63.0)/2000 = 251.4$ kJ/kg, which corresponds to about 60 °C.
+\item For 50 °C ($h$ = 209.4 kJ/kg): $f \cdot 377.0 + (1 - f) \cdot 63.0 = 209.4$ gives $f \approx 0.47$. In Aspen Plus, change the split fraction and rerun until the mixed stream reaches 50 °C.
+\end{enumerate}
+
+\begin{tip}
+\textbf{Finding the split fraction.} For now you find the split fraction manually: change it, run the simulation again and read the temperature of the mixed stream, until it reaches 50 °C. In Lesson 2 (section 2.2) you will let a \textbf{Design Spec} do this automatically.
+\end{tip}
+\end{solution}
+
+\begin{exercise}[Adiabatic pressure reduction of a column stream]
+A stream leaves a distillation tower at 138 psia and 197.5 °F. If the pressure is reduced (adiabatically) to 51 psia, what will be the vapour fraction and temperature?
+
+Hint: in Aspen Plus, put a \textbf{Valve} before the \textbf{Flash2} unit and reduce the pressure with the valve block. For hydrocarbons at these conditions Aspen suggests using Peng–Robinson, LK-PLOCK or SRK. Use SRK.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Chemical} & \textbf{lbmol/h} \\
+\midrule
+Propane & 1.00 \\
+Isobutane & 297.00 \\
+n-Butane & 499.79 \\
+i-Pentane & 400.00 \\
+n-Pentane & 500.00 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result:} V\emph{apour fraction = 0.46 and temperature= 53.3 °C (128°F) after the valve.}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: $\mathrm{C_3H_8}$, iC4H10, nC4H10, iC5H12, nC5H12. Property method: \textbf{RK-SOAVE} (SRK).
+\item Flowsheet: feed → \textbf{Valve} → \textbf{Flash2} with vapour and liquid outlet.
+\item Feed: 197.5 °F, 138 psia, flow rates as given.
+\item Valve: \emph{Outlet pressure} = 51 psia (the valve is adiabatic by default).
+\item Flash2: pressure 51 psia (add 0 to indicate no pressure change) and \emph{Duty} = 0, so that the flash is adiabatic as well.
+\item Read the vapour fraction and temperature in the valve outlet stream or in the \emph{Block Results} of the flash.
+\end{enumerate}
+
+\begin{tip}
+\textbf{Note.} At 138 psia and 197.5 °F the feed is (nearly) a saturated liquid. The pressure drop vaporises part of it and the temperature falls: the heat of vaporisation comes from the stream itself.
+\end{tip}
+\end{solution}
+
+\begin{exercise}[Mixing two column streams]
+Two hydrocarbon streams are combined and sent to a flash drum. The first stream is the stream of Exercise 1.2 (138 psia, 197.5 °F). The second stream comes out of another column at 36 psia and 141.5 °F and contains n-butane 4.94, isopentane 396.00 and n-pentane 499.65 lbmol/h. Each stream first passes a \textbf{Valve} that reduces its pressure to 20 psia; then both streams are combined in a \textbf{Mixer} and separated in an adiabatic \textbf{Flash2} at 20 psia. Use SRK.
+
+\begin{enumerate}
+\item Build the flowsheet and show the temperature, pressure and vapour fraction of every stream on the flowsheet.
+\item Calculate the composition of the vapour and liquid stream after the flash.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result} (Aspen Plus V14; mole fractions after the flash at 20 psia):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Liquid $x_i$} & \textbf{Vapour $y_i$} \\
+\midrule
+Propane & 1.05 × 10⁻⁵ & 6.8 × 10⁻⁴ \\
+Isobutane & 0.063 & 0.169 \\
+n-Butane & 0.117 & 0.276 \\
+i-Pentane & 0.345 & 0.266 \\
+n-Pentane & 0.476 & 0.289 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The light components (propane and the butanes) concentrate in the vapour, the pentanes in the liquid.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: $\mathrm{C_3H_8}$, iC4H10, nC4H10, iC5H12, nC5H12. Property method RK-SOAVE (SRK).
+\item Flowsheet: FEED1 → \textbf{Valve} V1 → S1; FEED2 → \textbf{Valve} V2 → S2; S1 + S2 → \textbf{Mixer} MIX → S3 → \textbf{Flash2} FLASH → VAPOUR and LIQUID.
+\item V1 and V2: outlet pressure 20 psia. MIX: no input (both inlets are at 20 psia). FLASH: pressure 20 psia, duty 0.
+\item \emph{Modify – Stream Results}: tick Temperature, Pressure and Vapor Fraction. Read the flow rate and composition of VAPOUR and LIQUID in \emph{Stream Results}.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Condensing water after a hydrogen reactor]
+The flow rates out of an equilibrium reactor to make hydrogen are: CO 5.25, hydrogen 1095, carbon dioxide 699 and water 364.2 lbmol/h. Ideally, you could cool the stream and remove all the water. In reality you might not be able to condense all the water, and the water may contain trace amounts of the other components. The reactor outlet is at 450 K and 1 atm and is cooled to 80 °F, still at 1 atm. A \textbf{Flash2} unit is adequate to model the condenser.
+
+Calculate the K-values $K_i = y_i/x_i$ based on ideal and NRTL as property method.
+\end{exercise}
+
+\begin{solution}
+\textbf{Result:}
+
+\begin{center}
+\small
+\begin{tabular}{llllllll}
+\toprule
+\textbf{Component} & \textbf{Feed  $z_i$} & \textbf{IDEAL  $x_i$} & \textbf{IDEAL  $y_i$} & \textbf{IDEAL$K_i$} & \textbf{NRTL  $x_i$} & \textbf{NRTL $y_i$} & \textbf{NRTL $K_i$} \\
+\midrule
+$\mathrm{CO}$ & 0.0024 & 3.08 × 10⁻⁶ & 0.0028 & ≈ 920 & 2.70 × 10⁻⁶ & 0.0028 & ≈ 1040 \\
+$\mathrm{H_2}$ & 0.5061 & 4.13 × 10⁻⁵ & 0.5882 & ≈ 14 200 & 5.20 × 10⁻⁵ & 0.5877 & ≈ 11 300 \\
+$\mathrm{CO_2}$ & 0.3231 & 0.0057 & 0.3746 & 66 & 0.0013 & 0.3750 & 285 \\
+$\mathrm{H_2O}$ & 0.1683 & 0.9943 & 0.0343 & 0.0345 & 0.9986 & 0.0345 & 0.0345 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With both models about 86 \% of the stream leaves as vapour, and the liquid contains about 82 \% of the water in the feed; the rest of the water leaves with the gas. The gases have very large K-values and stay almost entirely in the vapour.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: CO, $\mathrm{H_2}$, $\mathrm{CO_2}$, $\mathrm{H_2O}$. Make two simulations, or use a different property method per block (\emph{Block Options}).
+\item Flowsheet: feed → \textbf{Flash2} with vapour and liquid outlet.
+\item Feed: 450 K, 1 atm. Flash2: 80 °F and 1 atm.
+\item Show mole fractions in \emph{Stream Results} and calculate $K_i = y_i/x_i$ for every component.
+\end{enumerate}
+
+\begin{tip}
+\textbf{Tip – IDEAL and NRTL give exactly the same result?} Check these three things:
+
+\begin{enumerate}
+\item Is the property method really switched? Look at \emph{Methods – Specifications} and at \emph{Block Options – Properties} of the Flash2 (a block-level method overrides the global one). Then run again after \textbf{Reinitialize}.
+\item Does NRTL have parameters for your pairs? Look at \emph{Methods – Parameters – Binary Interaction – NRTL-1}. Missing parameters are zero, which makes NRTL ideal. Let Aspen Plus estimate them with \textbf{Estimate missing parameters by UNIFAC} and check that the pairs now have values.
+\item For permanent gases dissolved in water ($\mathrm{H_2}$, $\mathrm{CO}$), Henry's law (Henry components) is the proper approach.
+\end{enumerate}
+\end{tip}
+\end{solution}
+
+\begin{exercise}[The ethanol–water azeotrope]
+Make a \textbf{Txy diagram} (\emph{Analysis – Binary}) for ethanol and water at 1 atm in the Properties environment.
+
+\begin{enumerate}
+\item Make the diagram with NRTL and with IDEAL. What is the main difference?
+\item At what composition and temperature does the azeotrope occur according to NRTL?
+\item What does this mean for the ethanol purity you can reach with ordinary distillation? (You will need this in Lesson 3.)
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result:} with NRTL you find a minimum-boiling azeotrope at about 89 mol\% ethanol and about 78 °C (literature: 89.4 mol\%, 78.2 °C). With IDEAL no azeotrope appears. Ordinary distillation can therefore not purify ethanol beyond the azeotropic composition.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Properties environment: components ETHANOL and WATER, property method NRTL.
+\item \emph{Home – Analysis – Binary}: choose Txy, pressure 1 atm, and let Aspen Plus generate the diagram.
+\item Repeat with property method IDEAL.
+\item The azeotrope is the point where the dew and bubble curves touch: vapour and liquid have the same ethanol content there, so further separation by distillation is impossible.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s1-5}
+\caption{Txy diagram of ethanol–water at 1.0132 bar calculated in Aspen Plus with NRTL (blue x, green y) and IDEAL (pink x, purple y). With NRTL the bubble and dew point curves touch at the minimum-boiling azeotrope, about 0.89 ethanol and 78.2 °C. IDEAL (Raoult's law) ignores the non-ideality of the liquid: its curves only meet at the pure components, and its bubble point curve lies far too high.}
+\label{fig:S1.5}
+\end{figure}
+\end{solution}
+
+\begin{exercise}[Three-phase flash of a reactor effluent]
+A gaseous reactor effluent contains (kmol/h): styrene 175, ethylbenzene 70, toluene 55, water 245, methanol 55 and hydrogen 175, in total 775 kmol/h. The stream is cooled to 35 °C at 300 kPa, so that part of it condenses, and the phases are separated in one vessel. Because the mixture contains hydrocarbons, water and a permanent gas, you can expect \textbf{three phases}: a gas phase, an organic liquid phase and an aqueous liquid phase.
+
+\begin{enumerate}
+\item \textbf{Property method:} use UNIQUAC and define hydrogen as a \textbf{Henry component} (see Lesson 1, section 1.4, \emph{Dissolved gases: Henry components}). Let Aspen Plus estimate the missing UNIQUAC parameters with UNIFAC.
+\item \textbf{Flowsheet:} one feed stream (35 °C, 300 kPa, the flows above) to a \textbf{Flash3} block at 35 °C and 300 kPa with three outlets: VAPOUR, ORGANIC (first liquid phase) and AQUEOUS (second liquid phase). Choose water as the key component of the second liquid phase.
+\item \textbf{Results:} report the flow (kmol/h) and the composition (mole fractions) of the three phases in one table.
+\item \textbf{Interpretation:} in which phase do you find most of the hydrogen, the styrene and the methanol? Explain why.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result} (Flash3 at 35 °C and 300 kPa): one vapour phase (mainly hydrogen), an organic liquid phase and an aqueous liquid phase.
+
+\textbf{Mole flows (kmol/h):}
+
+\begin{center}
+\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Vapour} & \textbf{Organic} & \textbf{Aqueous} \\
+\midrule
+Styrene & 175 & 0.52 & 174.43 & 0.05 \\
+Ethylbenzene & 70 & 0.25 & 69.75 & 0.01 \\
+Toluene & 55 & 0.61 & 54.37 & 0.02 \\
+Water & 245 & 3.06 & 2.56 & 239.38 \\
+Methanol & 55 & 3.00 & 21.00 & 31.00 \\
+Hydrogen & 175 & 174.59 & 0.40 & 0.02 \\
+\textbf{Total} & \textbf{775} & \textbf{182.01} & \textbf{322.51} & \textbf{270.48} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Mole fractions:}
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Vapour $y_i$} & \textbf{Organic $x_i$} & \textbf{Aqueous $x_i$} \\
+\midrule
+Styrene & 0.0028 & 0.5409 & 0.0002 \\
+Ethylbenzene & 0.0013 & 0.2163 & < 0.0001 \\
+Toluene & 0.0034 & 0.1686 & 0.0001 \\
+Water & 0.0168 & 0.0079 & 0.8850 \\
+Methanol & 0.0165 & 0.0651 & 0.1146 \\
+Hydrogen & 0.9592 & 0.0012 & 0.0001 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: STYRENE, ETHYLBENZENE, TOLUENE, WATER, METHANOL, HYDROGEN.
+\item Henry components: \emph{Components – Henry Comps} – \textbf{New} (HC-1) and move \textbf{only HYDROGEN} to the selected components. Hydrogen is the only permanent gas; water and the organics are condensable and are \textbf{not} Henry components.
+\item \emph{Methods – Specifications – Global}: property method \textbf{UNIQUAC}, and select HC-1 in the field \emph{Henry components}.
+\item \emph{Methods – Parameters – Binary Interaction – UNIQ-1}: estimate the missing parameters with UNIFAC. Check under HENRY-1 that Henry constants of hydrogen are available.
+\item Flowsheet: feed → \textbf{Flash3} with three outlets: VAPOUR, ORGANIC (first liquid) and AQUEOUS (second liquid). Feed and Flash3: 35 °C and 300 kPa.
+\item Flash3, \emph{Key Components}: select \textbf{water} as key component of the second liquid phase. It tells Aspen Plus which of the two liquids is the aqueous one, so that the outlets ORGANIC and AQUEOUS always contain the right phase.
+\item Interpretation: hydrogen stays almost completely in the gas phase (174.6 of 175 kmol/h), because it hardly dissolves. Styrene, ethylbenzene and toluene form the organic phase, and nearly all water forms the aqueous phase. Methanol dissolves in both liquids: about 31 kmol/h goes to the aqueous phase and 21 kmol/h to the organic phase, with 3 kmol/h in the gas.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Partial evaporation of an alcohol mixture]
+A mixture of alcohols containing water has to be partially evaporated, and the phases are separated in an atmospheric flash separator. 5000 kg/h of the mixture contains 10 mol\% methanol, 35 mol\% ethanol, 30 mol\% isopropanol, 15 mol\% n-propanol and water (balance). The feed is at 25 °C and 1 atm. Property method NRTL (polar mixture at low pressure). Find the dependence between the fraction evaporated and the composition of both phases. Run the flash at vapour fractions of 0.2, 0.4, 0.6 and 0.8, tabulate the mole fractions of both outlet streams and plot them against the vapour fraction.
+\end{exercise}
+
+\begin{solution}
+\textbf{Result} (NRTL, Flash2 at 1 atm; mole fractions):
+
+\begin{center}
+\small
+\begin{tabular}{llllllll}
+\toprule
+\textbf{Vapour fraction} & \textbf{T (°C)} & \textbf{Phase} & \textbf{Methanol} & \textbf{Ethanol} & \textbf{Isopropanol} & \textbf{Water} & \textbf{n-Propanol} \\
+\midrule
+0.2 & 80.15 & Liquid & 0.0853 & 0.3454 & 0.3050 & 0.0970 & 0.1673 \\
+0.2 & 80.15 & Vapour & 0.1590 & 0.3684 & 0.2798 & 0.1121 & 0.0808 \\
+0.4 & 80.74 & Liquid & 0.0734 & 0.3380 & 0.3082 & 0.0926 & 0.1878 \\
+0.4 & 80.74 & Vapour & 0.1399 & 0.3680 & 0.2878 & 0.1111 & 0.0933 \\
+0.6 & 81.35 & Liquid & 0.0638 & 0.3280 & 0.3090 & 0.0871 & 0.2121 \\
+0.6 & 81.35 & Vapour & 0.1241 & 0.3647 & 0.2940 & 0.1086 & 0.1086 \\
+0.8 & 82.00 & Liquid & 0.0558 & 0.3157 & 0.3073 & 0.0807 & 0.2405 \\
+0.8 & 82.00 & Vapour & 0.1111 & 0.3586 & 0.2982 & 0.1048 & 0.1274 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s1-7}
+\caption{Mole fractions in the liquid (left) and the vapour (right) leaving the atmospheric flash as a function of the vapour fraction, calculated in Aspen Plus with NRTL.}
+\label{fig:S1.7}
+\end{figure}
+
+Methanol, the most volatile component, is enriched in the vapour; n-propanol, the least volatile, in the liquid. Ethanol and water are slightly richer in the vapour, isopropanol slightly richer in the liquid.
+
+The K-values $K_i = y_i/x_i$ (eq. 1.1) show this ranking clearly:
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Normal boiling point (°C)} & \textbf{$K_i$ at V/F = 0.2} & \textbf{$K_i$ at V/F = 0.8} \\
+\midrule
+Methanol & 64.7 & 1.86 & 1.99 \\
+Water & 100.0 & 1.16 & 1.30 \\
+Ethanol & 78.4 & 1.07 & 1.14 \\
+Isopropanol & 82.5 & 0.92 & 0.97 \\
+n-Propanol & 97.2 & 0.48 & 0.53 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}
+~\textbf{Watch out: water is more volatile than isopropanol here.}
+
+Judging from the boiling points alone you would expect water (100 °C) to stay in the liquid and isopropanol (82.5 °C) to go to the vapour. The simulation shows the opposite: water has $K$ ≈ 1.2 and isopropanol $K$ ≈ 0.9. The reason is the non-ideal liquid: in a mixture that is mainly alcohol, water has a large activity coefficient, which raises its partial pressure far above what its vapour pressure alone predicts. This is why the property method matters, and why a ranking by boiling point is not enough for polar mixtures.
+\end{tip}
+
+When more of the feed is evaporated, the flash temperature rises (from 80.2 to 82.0 °C) and the vapour moves towards the feed composition: it loses methanol and gains n-propanol, while the liquid that is left becomes ever richer in n-propanol.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Flowsheet: feed → \textbf{Flash2} at 1 atm with a vapour fraction specification.
+\item Set the vapour fraction to 0.2 and run. Note the mole fractions of every component in the vapour and the liquid outlet (\emph{Stream Results}).
+\item Repeat for vapour fractions 0.4, 0.6 and 0.8. Collect the results in a table (e.g. in Excel) and plot the mole fractions against the vapour fraction.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Ethanol and ethyl acetate: locating an azeotrope]
+Model the vapour–liquid equilibrium of ethanol (1) and ethyl acetate at 1 atm with UNIQUAC in Aspen Plus and compare with the experimental data below (Murti and Van Winkle, 1959).
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{$x_1$} & \textbf{$y_1$} & \textbf{T (°C)} \\
+\midrule
+0.1260 & 0.2146 & 73.82 \\
+0.1343 & 0.2146 & 73.78 \\
+0.2271 & 0.2960 & 73.04 \\
+0.3128 & 0.3634 & 72.50 \\
+0.3358 & 0.3643 & 72.28 \\
+0.5052 & 0.4803 & 72.18 \\
+0.5441 & 0.5074 & 72.35 \\
+0.6442 & 0.5618 & 72.70 \\
+0.6828 & 0.6092 & 72.90 \\
+0.7850 & 0.6819 & 74.14 \\
+0.8774 & 0.7908 & 75.50 \\
+0.9482 & 0.8924 & 76.70 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item Make the Txy and xy diagrams and add the data.
+\item Estimate the azeotropic composition and temperature from the data and from the model. Is it a minimum- or maximum-boiling azeotrope?
+\item Calculate the relative volatility at $x_1$ = 0.126 and at $x_1$ = 0.948 from the data. What does this tell you?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result (from the data):} $y_1 - x_1$ changes sign between $x_1$ = 0.336 and 0.505; linear interpolation gives an azeotrope at about $x_1$\textbf{ ≈ 0.43 ethanol} and \textbf{≈ 72.2 °C}, the lowest temperature in the table: a \textbf{minimum-boiling} azeotrope. Relative volatility: at $x_1$ = 0.126, $\alpha_{12}$ = (0.2146/0.126)/(0.7854/0.874) ≈ 1.9; at $x_1$ = 0.948, $\alpha_{12}$ = (0.8924/0.9482)/(0.1076/0.0518) ≈ 0.45. Ethanol is the more volatile component on the left of the azeotrope and the less volatile one on the right.
+
+\textbf{Result (Aspen Plus, UNIQUAC):} the bubble and dew point curves touch at about $x_1$\textbf{ ≈ 0.45 ethanol} and \textbf{≈ 71.8 °C} (345.0 K). This agrees well with the estimate from the data (0.43, 72.2 °C), and the UNIQUAC curves follow the experimental points closely over the whole composition range.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s1-8}
+\caption{Txy diagram of ethanol–ethyl acetate at 1.0132 bar calculated in Aspen Plus with UNIQUAC (blue x, green y), compared with the experimental VLE data (Binary VLE 012, markers). The curves touch at the minimum-boiling azeotrope, about 0.45 ethanol and 71.8 °C.}
+\label{fig:S1.8}
+\end{figure}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components ETHANOL and ETHYL-ACETATE, property method UNIQUAC.
+\item \emph{Analysis – Binary}: Txy at 1 atm. Make the xy diagram with \emph{Plot – y-x} and add the data (\emph{Home – NIST} or \emph{Data – Mixture}).
+\item The azeotrope is where the xy curve crosses the diagonal, or where bubble and dew curve touch in the Txy diagram.
+\end{enumerate}
+\end{solution}

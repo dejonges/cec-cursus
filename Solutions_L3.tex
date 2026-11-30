@@ -1,0 +1,573 @@
+% Exercises and solutions of Lesson 3 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+% \begin{exercise}[title] ... \end{exercise}   problem statement
+% \begin{solution} ... \end{solution}          result and approach (switch \solutionstrue/false in main.tex)
+
+\begin{exercise}[Removing ethanol from fermentation $\mathrm{CO_2}$]
+Carbon dioxide from a fermentation process contains 1 mol\% ethyl alcohol. The alcohol needs to be removed by contact with water at 35 °C and 1 atm. The gas flow rate is 400 lbmol/h and the water stream is 620 lbmol/h and contains 0.02 mol\% alcohol. Determine the compositions out of the absorption column if you model it with 10 stages using RadFrac. Use NRTL as the physical model and define $\mathrm{CO_2}$ as Henry component.
+\end{exercise}
+
+\begin{solution}
+\textbf{Result} (RadFrac, 10 stages, NRTL with $\mathrm{CO_2}$ as Henry component):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}}
+\toprule
+ & \textbf{Gas in (stage 10)} & \textbf{Water in (stage 1)} & \textbf{Gas out (top)} & \textbf{Water out (bottom)} \\
+\midrule
+\textbf{Total flow (kmol/h)} & 181.44 & 281.23 & 188.46 & 274.21 \\
+$\mathrm{CO_2}$ (kmol/h) & 179.62 & 0 & 179.43 & 0.192 \\
+Ethanol (kmol/h) & 1.814 & 0.056 & 0.0197 & 1.851 \\
+Water (kmol/h) & 0 & 281.17 & 9.007 & 272.16 \\
+$x_{\mathrm{CO_2}}$ & 0.990 & 0 & 0.9521 & 0.00070 \\
+$x_{\mathrm{ethanol}}$ & 0.010 & 0.0002 & 0.000105 & 0.00675 \\
+$x_{\mathrm{H_2O}}$ & 0 & 0.9998 & 0.0478 & 0.9925 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Ethanol removal.} The ethanol fraction in the gas drops from 1 mol\% to 0.0105 mol\% (105 ppm). Of the 1.814 kmol/h ethanol in the gas, 1.795 kmol/h is absorbed: a recovery of \textbf{98.9\%}. The water leaves with 0.675 mol\% ethanol.
+\item \textbf{Balance check.} Ethanol in = 1.814 + 0.056 = 1.871 kmol/h = ethanol out (0.020 + 1.851 kmol/h). The total flows also balance: 462.66 kmol/h in and out.
+\item \textbf{Water goes into the gas.} The dry gas picks up 9.0 kmol/h of water (3.2\% of the water feed) and leaves with 4.8 mol\% water. The gas leaves saturated with water: at its outlet temperature of 32.3 °C the vapour pressure of water is about 4.8 kPa, i.e. 4.8 mol\% at 1 atm. In practice the gas must be dried afterwards if it is used further.
+\item \textbf{Temperature profile} (Figure~\ref{fig:S3.1}). Although both feeds enter at 35 °C, the column cools down: from 32.3 °C on stage 1 to 20.9 °C on stage 10. The dry gas entering at the bottom evaporates water, and the heat of vaporization is taken from the liquid. Most water evaporates at the bottom, where the gas is still dry, so the liquid leaving the column is the coldest stream. The absorption of ethanol releases some heat, but much less than the evaporation of 9 kmol/h of water takes away. The lower temperature helps the absorption, because ethanol is more soluble in colder water.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-1}
+\caption{Temperature profile of the absorber of Exercise 3.1. Water enters on stage 1 and gas on stage 10, both at 35 °C; the evaporation of water into the dry gas cools the column to 20.9 °C at the bottom.}
+\label{fig:S3.1}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{$\mathrm{CO_2}$ losses.} Only 0.19 kmol/h of $\mathrm{CO_2}$ (0.11\% of the feed) dissolves in the water. This small solubility is described by Henry's law: because the column operates above the critical temperature of $\mathrm{CO_2}$ (31 °C), it is defined as a Henry component instead of a condensable component.
+\item The gas leaves with more moles than it entered (188.5 instead of 181.4 kmol/h), entirely because of the water vapour it picked up.
+\end{itemize}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: $\mathrm{CO_2}$, ETHANOL, WATER. Property method: NRTL (polar liquid at low pressure). Define $\mathrm{CO_2}$ as a Henry component: \emph{Components – Henry Comps – New} (e.g. HC-1 with $\mathrm{CO_2}$), then select this Henry components set under \emph{Methods – Specifications – Global}.
+\item Flowsheet: \textbf{RadFrac} with water on stage 1 and gas on stage 10 (\emph{On-Stage}); clean gas out at the top (vapour distillate) and water out at the bottom.
+\item RadFrac: 10 stages, condenser \emph{None}, reboiler \emph{None}, pressure 1 atm.
+\item Run and read the mole fractions of ethanol in both outlets. Check the ethanol balance: ethanol in = ethanol out.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Sensitivity analysis versus design spec on the depropanizer]
+Start from the RadFrac column of Example 3.2 (32 stages, feed on stage 13, distillate rate 100 lbmol/h, PENG-ROB), with the Murphree efficiency of 0.7 on stages 2 to 31 from the extra question. The goal is a propane recovery of 0.99 in the distillate, obtained by changing the reflux ratio. You reach this goal in two ways: first with a sensitivity analysis, then with a design spec.
+
+\begin{enumerate}
+\item \textbf{Sensitivity analysis.} Vary the reflux ratio from 1 to 20 and tabulate the propane recovery in the distillate and the reboiler duty.
+\item \textbf{Sensitivity analysis.} Plot the propane recovery against the reflux ratio. Between which two reflux ratios does the recovery reach 0.99? Refine the range to read the reflux ratio to two decimals.
+\item \textbf{Design spec.} Remove the sensitivity analysis from the run (or deactivate it) and add a design spec that adjusts the reflux ratio to obtain a propane recovery of exactly 0.99. Which reflux ratio does Aspen Plus find, and how does it compare with your answer to question 2?
+\item How does the reboiler duty at a recovery of 0.99 compare with the reboiler duty of Example 3.2?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result question 1} (sensitivity analysis, MOLE-RR from 1 to 20; REC = PROPOUT/PROPIN):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Reflux ratio} & \textbf{Propane recovery} & \textbf{Reboiler duty QR (kW)} \\
+\midrule
+1 & 0.516 & 2781 \\
+2 & 0.653 & 2994 \\
+3 & 0.767 & 3196 \\
+3.7 & 0.832 & 3331 \\
+5 & 0.911 & 3576 \\
+6 & 0.944 & 3762 \\
+8 & 0.973 & 4134 \\
+10 & 0.984 & 4508 \\
+12 & 0.9890 & 4883 \\
+13 & 0.9905 & 5070 \\
+15 & 0.9927 & 5445 \\
+20 & 0.9953 & 6384 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Result question 2.} The recovery passes 0.99 between a reflux ratio of 12 (0.9890) and 13 (0.9905). A refined sensitivity analysis from 12 to 20 gives 0.9897 at RR = 12.42 and 0.9903 at RR = 12.84; interpolating between these two points gives \textbf{RR ≈ 12.63}.
+
+\textbf{Result question 3.} The design spec finds \textbf{RR = 12.6329}, the same value as the refined sensitivity analysis. The sensitivity analysis needs several runs and an interpolation, the design spec hits the target in one run but shows nothing of the curve.
+
+\textbf{Result question 4.} At RR = 12.63 the reboiler duty is about \textbf{5000 kW} (interpolated between 4883 and 5070 kW), against 3331 kW at RR = 3.7: 50\% more energy to raise the recovery from 0.83 to 0.99.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-2}
+\caption{Sensitivity analysis of Exercise 3.2: propane recovery in the distillate (left axis) and reboiler duty (right axis) against the reflux ratio. The dashed line is the target recovery of 0.99; the green circles mark the result of the design spec (RR = 12.63, QR ≈ 5000 kW).}
+\label{fig:S3.2}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Diminishing returns.} From RR = 1 to 6 the recovery rises from 0.52 to 0.94; the last 5\% up to 0.99 costs another 6.6 units of reflux ratio. Beyond RR ≈ 13 the curve is almost flat: even at RR = 20 the recovery is only 0.995.
+\item \textbf{The reboiler duty rises linearly.} Every extra unit of reflux ratio adds about 187.5 kW. With the distillate fixed at D = 45.36 kmol/h, one extra unit of reflux means 45.36 kmol/h more vapour to boil up: 187.5 kW / (45.36/3600 kmol/s) ≈ 14 900 kJ/kmol, about the heat of vaporization of propane. A recovery of 0.99 is reachable, but at a high energy cost; more stages would reach it at a lower reflux ratio.
+\end{itemize}
+
+\begin{caution}
+\textbf{Check:} at RR = 3.7 the sensitivity analysis must give the result of the extra question of Example 3.2 (recovery 0.832, QR = 3331 kW). If you get 0.872 and 3336 kW, the Murphree efficiencies are not active and you are simulating equilibrium stages.
+\end{caution}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Open the file of Example 3.2 and save it under a new name.
+\item Question 1: \emph{Model Analysis Tools – Sensitivity – New}.
+\begin{itemize}
+\item \emph{Vary}: \emph{Block-Var}, block = the RadFrac column, variable MOLE-RR (reflux ratio), from 1 to 20, e.g. 20 points.
+\item \emph{Define}: FP = mole flow of PROPANE in the feed, DP = mole flow of PROPANE in the distillate, QR = reboiler duty (\emph{Block-Var}, variable REB-DUTY).
+\item \emph{Tabulate}: tabulate REC = DP/FP and QR.
+\end{itemize}
+\item Question 2: plot REC against the reflux ratio (\emph{Plot – Custom}). Find the interval in which REC passes 0.99, then rerun the sensitivity analysis over that narrow interval with small steps.
+\item Question 3: deactivate the sensitivity analysis (right-click – \emph{Deactivate}) and create \emph{Flowsheeting Options – Design Spec – New} with the same \emph{Define} variables FP and DP, \emph{Spec} DP/FP = 0.99 with tolerance 0.0001, and \emph{Vary} MOLE-RR of the column between 1 and 20 (use the interval from question 2 if the spec does not converge). Read the reflux ratio under \emph{Results} of the design spec and compare it with question 2.
+\item Alternative for question 3: RadFrac also has its own design specs (\emph{Specifications – Design Specifications}: type \emph{Mole recovery}, 0.99, PROPANE, distillate; with \emph{Specifications – Vary}: \emph{Reflux ratio}). They are solved inside the column and usually converge faster; the result must be the same.
+\item Question 4: read the reboiler duty in \emph{Results – Summary} of the column and compare it with Example 3.2.
+\end{enumerate}
+
+\begin{tip}
+A \textbf{sensitivity analysis} only reports: it runs the flowsheet for every value of the varied variable and tabulates the results, but leaves the input of the flowsheet unchanged. It shows how the column behaves (e.g. that the recovery levels off and that every extra bit of recovery costs more and more reflux and reboiler duty). A \textbf{design spec} changes the input: it adjusts the reflux ratio until the target is met and only gives one answer. Use a sensitivity analysis first to see whether the target is reachable and in which range, and then a design spec to hit the target exactly.
+\end{tip}
+
+\begin{tip}
+A higher recovery requires a higher reflux ratio, and therefore more vapour through the column: the reboiler duty increases with it.
+\end{tip}
+\end{solution}
+
+\begin{exercise}[Shortcut design of a C3–C6 column]
+100 kmol/h of a mixture of propane, n-butane, n-pentane and n-hexane (10, 20, 30 and 40 mol\%) is separated by distillation at 700 kPa. The feed is at its boiling point. 98\% of the n-butane and 5\% of the n-pentane fed must be recovered in the distillate. Use PENG-ROB as the physical model.
+
+\begin{enumerate}
+\item Use DSTWU to find the minimum reflux ratio and the minimum number of stages.
+\item Find the actual number of stages and the feed stage for a reflux ratio of 2.3.
+\item Generate a table of reflux ratio versus number of stages and plot it. Where would you choose the operating point?
+\item Transfer the DSTWU results to a RadFrac column and check whether the recoveries are met. If not, add a design spec.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result questions 1 and 2} (DSTWU, PENG-ROB, 700 kPa, R = 2.3):
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Quantity} & \textbf{Value} \\
+\midrule
+Minimum reflux ratio $R_{min}$ & 1.360 \\
+Actual reflux ratio $R$ & 2.3 (= 1.69 $R_{min}$) \\
+Minimum number of stages $N_{min}$ & 9.31 \\
+Actual number of stages $N$ & 15.20, rounded up to 16 \\
+Feed stage & 7.40 \\
+Number of actual stages above the feed & 6.40 \\
+Reboiler heat duty & 648.2 kW \\
+Condenser heat duty & −533.5 kW \\
+Distillate temperature & 42.3 °C \\
+Bottoms temperature & 127.0 °C \\
+Distillate to feed fraction $D/F$ & 0.311 (D = 31.10 kmol/h) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Product streams of DSTWU (kmol/h):
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Distillate} & \textbf{Bottoms} \\
+\midrule
+Propane & 10 & 10.00 & 8 × 10⁻⁵ \\
+n-Butane & 20 & 19.60 & 0.40 \\
+n-Pentane & 30 & 1.50 & 28.50 \\
+n-Hexane & 40 & 0.0008 & 40.00 \\
+\textbf{Total} & 100 & 31.10 & 68.90 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+DSTWU meets the specifications exactly (98\% of the n-butane and 5\% of the n-pentane in the distillate), because it calculates the product streams \emph{from} those recoveries. The light non-key propane goes completely to the distillate, the heavy non-key n-hexane completely to the bottoms.
+
+\textbf{Result question 3} (reflux ratio against the number of stages, from \emph{Calculation Options}):
+
+\begin{center}
+\small
+\begin{tabular}{llllllllllll}
+\toprule
+\textbf{Stages} & \textbf{10} & \textbf{11} & \textbf{12} & \textbf{13} & \textbf{14} & \textbf{15} & \textbf{16} & \textbf{17} & \textbf{18} & \textbf{19} & \textbf{20} \\
+\midrule
+Reflux ratio & 10.99 & 6.26 & 3.72 & 2.92 & 2.58 & 2.34 & 2.14 & 1.94 & 1.75 & 1.66 & 1.61 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-3}
+\caption{Reflux ratio against the number of theoretical stages for the C3–C6 column of Exercise 3.3 (DSTWU). The dashed lines are the asymptotes $N_{min}$ = 9.31 and $R_{min}$ = 1.36; the green circle is the design point of question 2.}
+\label{fig:S3.3}
+\end{figure}
+
+Below 13 stages the reflux ratio rises steeply: with 10 stages, close to $N_{min}$, you need almost 11 times as much reflux. Above 16 stages the curve flattens towards $R_{min}$: four extra stages (16 → 20) only lower the reflux ratio from 2.14 to 1.61. A good operating point lies in the bend, around \textbf{15 to 17 stages} with $R$ ≈ 1.4–1.7 $R_{min}$. The chosen $R$ = 2.3 with 16 stages lies in this range; the usual rule of thumb $R$ = 1.2–1.5 $R_{min}$ (1.63–2.04) would lead to 17 to 19 stages: a cheaper operation for a slightly taller column.
+
+\textbf{Result question 4} (RadFrac, 16 stages, feed on stage 7, $R$ = 2.3, $D$ = 31.1 kmol/h):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+ & \textbf{DSTWU} & \textbf{RadFrac} \\
+\midrule
+Condenser temperature & 42.3 °C & 42.4 °C \\
+Reboiler temperature & 127.0 °C & 126.8 °C \\
+Condenser duty & −533.5 kW & −558.4 kW \\
+Reboiler duty & 648.2 kW & 672.4 kW \\
+Boil-up rate & – & 103.8 kmol/h (boil-up ratio 1.51) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The temperatures agree within 0.2 K; RadFrac needs about 4\% more duty than the shortcut.
+
+Product streams of RadFrac (kmol/h) and recovery in the distillate:
+
+\begin{center}
+\small
+\begin{tabular}{llllll}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Distillate} & \textbf{Bottoms} & \textbf{Recovery in distillate} & \textbf{Target} \\
+\midrule
+Propane & 10 & 10.00 & 1 × 10⁻⁴ & 1.000 & – \\
+n-Butane & 20 & 19.48 & 0.52 & \textbf{0.974} & ≥ 0.98 \\
+n-Pentane & 30 & 1.61 & 28.39 & \textbf{0.054} & ≤ 0.05 \\
+n-Hexane & 40 & 0.0065 & 39.99 & 0.0002 & – \\
+\textbf{Total} & 100 & 31.10 & 68.90 &  &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Neither recovery is met: 0.52 kmol/h n-butane too many goes to the bottoms and 0.11 kmol/h n-pentane too many goes over the top. The shortcut is slightly optimistic, because it assumes a constant relative volatility and rounds the stage numbers (15.2 → 16 stages, feed stage 7.40 → 7). The feed stage matters too. With the feed on stage 8 instead of 7, the recoveries become slightly worse: n-butane 0.971 (19.43 kmol/h in the distillate) and n-pentane 0.056 (1.67 kmol/h). Stage 7, the rounded DSTWU value, is the better choice. The deviations are small: as a first design, the DSTWU results transferred to RadFrac are good enough.
+
+\begin{tip}
+\textbf{Remark: meeting the targets exactly.} Because the distillate rate already has the right value (31.1 kmol/h), more n-butane overhead must be compensated by less n-pentane overhead: the separation itself must become sharper, so changing the distillate rate alone is not enough. To meet both targets exactly, add two RadFrac design specs (n-butane recovery 0.98 and n-pentane recovery 0.05 in the distillate) and vary the distillate rate and the reflux ratio, as in the extra question of Example 3.3. The reflux ratio will rise slightly above 2.3.
+\end{tip}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components PROPANE, N-BUTANE, N-PENTANE, N-HEXANE. Property method PENG-ROB (light hydrocarbons, moderate pressure).
+\item Feed: 100 kmol/h, 700 kPa, vapour fraction 0 (boiling point).
+\item DSTWU: condenser and reboiler pressure 700 kPa; light key N-BUTANE with recovery 0.98; heavy key N-PENTANE with recovery 0.05; reflux ratio 2.3. Choose a \emph{Total} condenser.
+\item Read $R_{min}$, $N_{min}$, the actual number of stages and the feed stage under \emph{Results – Summary}.
+\item Under \emph{Calculation Options} tick \emph{Generate table of reflux ratio vs number of theoretical stages}. A good operating point lies where the curve flattens: more stages barely lower the reflux, fewer stages make it rise steeply (typically $R$ ≈ 1.2–1.5 $R_{min}$).
+\item RadFrac: use the rounded number of stages, the feed stage, $R$ = 2.3 and the distillate rate from DSTWU. Compare the n-butane and n-pentane recoveries with the targets, and try the feed on stage 8 as well. To meet the targets exactly, add two RadFrac design specs (\emph{Mole recovery} of n-butane = 0.98 and of n-pentane = 0.05 in the distillate) with two \emph{Vary} variables (distillate rate and reflux ratio).
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Utilities and heat recovery for an ethanol–water column]
+A stream of 100 mol/h of ethanol and water (50 mol\% ethanol) at 20 °C and 1 bar is brought from 1 to 2 bar with a pump, heated to 65 °C in a heater and fed to a RadFrac column. The column distils the mixture to a distillate with 0.85 mole fraction ethanol. It has 20 stages (including the total condenser and the kettle reboiler), the feed enters on stage 15, the reflux ratio is 5.4 and the distillate-to-feed ratio is 0.5. The column operates at 2 bar without pressure drop. Use NRTL.
+
+\begin{enumerate}
+\item Add the right utility to every block (pump, heater, condenser and reboiler).
+\item Determine the total amount of energy the process uses.
+\item Can heat be recovered within the process? Where, and how much?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result question 1} (utilities, from \emph{Utilities – Results}):
+
+\begin{center}
+\small
+\begin{tabular}{llllll}
+\toprule
+\textbf{Block} & \textbf{Utility} & \textbf{Duty} & \textbf{Usage} & \textbf{Cost (\$/h)} & \textbf{$\mathrm{CO_2}$ (kg/h)} \\
+\midrule
+Pump (1 → 2 bar) & Electricity & 0.38 W & 0.38 W & 2.9 × 10⁻⁵ & 1.3 × 10⁻⁴ \\
+Heater (20 → 65 °C) & LP steam & 0.130 kW & 0.214 kg/h & 0.00089 & 0.031 \\
+Reboiler & LP steam & 3.500 kW & 5.749 kg/h & 0.0239 & 0.832 \\
+Condenser & Cooling water & −3.392 kW & 584.9 kg/h & 0.0026 & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Result question 2} (total energy):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}}
+\toprule
+ & \textbf{Energy supplied} & \textbf{Cost (\$/h)} & \textbf{$\mathrm{CO_2}$ (kg/h)} \\
+\midrule
+Heater + reboiler (LP steam) & 3.631 kW & 0.0248 & 0.863 \\
+Pump (electricity) & 0.0004 kW & 0.00003 & 0.0001 \\
+\textbf{Total supplied} & \textbf{3.631 kW} & \textbf{0.0248} & \textbf{0.863} \\
+Removed in the condenser (cooling water) & 3.392 kW & 0.0026 & – \\
+\textbf{Total utility cost} &  & \textbf{0.0275} &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item The column dominates the energy use: the reboiler takes 96\% of the supplied energy, the heater 3.6\% and the pump 0.01\%. With $R$ = 5.4 and $D$ = 50 mol/h, $(R+1)D$ = 320 mol/h of vapour is condensed and boiled up, against only 100 mol/h of feed that is heated by 45 K.
+\item Steam is about 9 times more expensive per kWh than cooling water (0.0068 against 0.00076 \$/kWh), and it causes all the $\mathrm{CO_2}$ emissions. Electricity is the most expensive per kWh (0.078 \$/kWh), but the pump needs so little that it does not matter.
+\item The absolute numbers are small because this is a laboratory-scale feed of 100 mol/h; for 100 kmol/h all duties, costs and emissions are 1000 times larger.
+\end{itemize}
+
+\textbf{Result question 3} (heat recovery):
+
+\begin{itemize}
+\item \textbf{Heat recovery is possible.} The condenser (96.4 °C) releases 3.39 kW, 26 times the 0.130 kW the feed heater needs, and is hot enough to heat the feed to 65 °C ($\Delta T$ ≥ 31 K): it can replace the heater completely. That saves 0.130 kW of LP steam (3.6\% of the energy supplied, 0.031 kg $\mathrm{CO_2}$/h) and the same amount of cooling duty. The hot bottoms (102.6 °C) can also preheat the feed in a feed–bottoms heat exchanger, but only partly. The bottoms flow (50 mol/h, heat capacity flow ≈ 1.16 W/K) is half the feed flow (≈ 2.9 W/K). A HeatX (Shortcut, Design mode) that cools the bottoms from 102.6 °C to 40 °C releases 18.55 cal/s = 77.7 W, about 60\% of the 130 W the heater needs: the feed then leaves the exchanger at 47.4 °C, not 65 °C. The heater only has to supply the remaining 0.0527 kW (77.7 + 52.7 ≈ 130 W), which saves about 0.078 kW of LP steam. Running the column at 2 bar instead of 1 bar raises all column temperatures by about 15–20 K, which makes this heat recovery easier. The reboiler cannot be heated by the condenser, because the condenser is colder than the reboiler; that would need a heat pump (Lesson 2).
+\item The feed at 65 °C is a subcooled liquid at 2 bar (bubble point ≈ 95 °C), so the reboiler also has to heat the feed to its boiling point. With $R$ = 5.4 and $D/F$ = 0.5 the column is fully specified: the distillate composition of 0.85 is a result, check it in Aspen Plus.
+\end{itemize}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components ETHANOL and WATER, property method NRTL. Feed: 100 mol/h, mole fractions 0.5/0.5, 20 °C, 1 bar.
+\item Flowsheet: feed → \textbf{Pump} (discharge pressure 2 bar) → \textbf{Heater} (65 °C, no pressure drop) → \textbf{RadFrac} with distillate and bottoms.
+\item RadFrac: 20 stages, \emph{Total} condenser, \emph{Kettle} reboiler, reflux ratio 5.4, distillate-to-feed ratio 0.5, feed on stage 15 (\emph{Above-Stage}), top pressure 2 bar. Run and check the ethanol mole fraction in the distillate (target 0.85).
+\item Question 1, utilities (section 3.5): \emph{Utilities – New} for electricity (type \emph{Electricity}), cooling water (type \emph{Water}) and LP steam (type \emph{Steam}). Read the block temperatures first and choose with $\Delta T_{min}$ ≈ 10 K: electricity for the pump, LP steam for the heater and the reboiler, cooling water for the condenser. Assign them in the pump and heater blocks and in RadFrac (condenser and reboiler).
+\item Question 2: run and add the duties and the pump work. \emph{Utilities – Results} gives the amount and cost per utility; the energy use of the process is the sum of the heater duty, the reboiler duty and the pump work. The condenser duty is heat that is removed, not supplied.
+\item Question 3: compare the temperatures. A hot stream can heat a cold stream if it is at least $\Delta T_{min}$ hotter. The condenser (96.4 °C) and the bottoms (102.6 °C) are both hot enough to heat the feed to 65 °C. Model it with a \textbf{HeatX} between the bottoms (hot side) and the feed (cold side), placed before the heater, and read how much of the heater duty is saved.
+\end{enumerate}
+
+\begin{caution}
+\textbf{Temperature crossover.} Do not specify a cold stream outlet temperature of 65 °C for the feed–bottoms HeatX. To deliver 130 W the bottoms would have to cool by 130 W / 1.16 W/K ≈ 112 K, i.e. to about −10 °C, far below the feed inlet of 20 °C: the hot stream would leave colder than the cold stream enters. Aspen Plus reports this as a temperature crossover. Instead, use \emph{Design} mode with the \textbf{hot stream outlet temperature} as specification (e.g. 40 °C, 20 K above the feed inlet) or use \emph{Simulation} mode with a given area, and let Aspen Plus calculate the feed outlet temperature. With a hot outlet of 40 °C the feed leaves at 47.4 °C and the heater only has to heat it further to 65 °C (0.0527 kW instead of 0.130 kW). In Design mode Aspen Plus calculates the required area: with U = 850 W/m²K this small duty needs only 0.0026 m² (≈ 26 cm²; check: $A = Q/(U\,\Delta T_{lm})$ = 77.7 W / (850 W/m²K × 34.7 K)), so an area of 20 m² in Simulation mode would be far too large.
+\end{caution}
+\end{solution}
+
+\begin{exercise}[Extracting benzene from heptane with DMSO]
+Benzene is extracted from 1000 kmol/h of a heptane solution (55 mol\% n-heptane, 45 mol\% benzene) with dimethyl sulfoxide (DMSO). The extraction takes place at 20 °C and 1 bar in a counter-current extractor with six theoretical stages. The regenerated solvent contains 2 mol\% benzene and 98 mol\% DMSO. Use UNIQUAC and let Aspen Plus estimate the missing binary parameters with UNIFAC.
+
+\begin{enumerate}
+\item Before building the flowsheet, look at the ternary diagram of n-heptane, benzene and DMSO. Is there a large two-liquid region?
+\item Calculate the solvent flow rate needed for a 90\% recovery of benzene in the extract.
+\item Determine the flow rate and composition of the final extract and raffinate.
+\item Make the ternary diagram DMSO – benzene – n-heptane in Aspen Plus (Analysis – Ternary Diagram, liquid–liquid envelope, UNIQUAC). Indicate the feed F, the solvent S, the extract E and the raffinate R, construct the mixing point M of feed and solvent, and check that M lies on the line connecting E and R. What do the tie lines tell you about the distribution of benzene over both phases?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result question 2:} the design spec varies the total mole flow of the solvent stream (mole fractions fixed at 0.02/0.98) and converges on a solvent flow rate of \textbf{1778.4 kmol/h} (1742.8 kmol/h DMSO + 35.6 kmol/h benzene; REC = 0.9007, within the tolerance of 0.001), a solvent-to-feed ratio of 1.78.
+
+\textbf{Result question 3:}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}}
+\toprule
+ & \textbf{Feed (stage 1)} & \textbf{Solvent (stage 6)} & \textbf{Extract (stage 1)} & \textbf{Raffinate (stage 6)} \\
+\midrule
+Total flow (kmol/h) & 1000 & 1778.4 & 2227.1 & 551.3 \\
+Benzene (kmol/h) & 450 & 35.6 & 440.9 & 44.7 \\
+n-Heptane (kmol/h) & 550 & 0 & 47.9 & 502.1 \\
+DMSO (kmol/h) & 0 & 1742.8 & 1738.4 & 4.4 \\
+$x_\mathrm{benzene}$ & 0.450 & 0.020 & 0.198 & 0.081 \\
+$x_\mathrm{heptane}$ & 0.550 & 0 & 0.021 & 0.911 \\
+$x_\mathrm{DMSO}$ & 0 & 0.980 & 0.781 & 0.008 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Check:} vary the total mole flow of the solvent, not only the DMSO flow. If only the DMSO flow is varied while the benzene in the solvent stays at 40 kmol/h, the solvent ends with 2.19 mol\% benzene instead of 2 mol\%, and the design spec finds 1827.3 kmol/h instead of 1778.4 kmol/h.
+
+\begin{itemize}
+\item \textbf{The solvent need rises steeply with the recovery.} With pure DMSO, 549.8 kmol/h recovers only 40\% of the benzene, 1437.9 kmol/h 90\% and 2000 kmol/h 97.6\%: going from 40\% to 90\% recovery takes 2.6 times more solvent. The 2 mol\% benzene in the regenerated solvent raises the solvent need for 90\% recovery from 1437.9 to 1778.4 kmol/h (+24\%): the benzene already in the solvent lowers the driving force on the last stages, where the raffinate leaves. The regeneration of the solvent therefore matters for the size of the extractor.
+\item \textbf{The phase flows are not constant through the extractor} (Figure~\ref{fig:S3.4}), just like the gas and liquid flows in an absorber. The raffinate phase loses benzene on every stage and shrinks from 1000 kmol/h (feed) to 551.3 kmol/h, while the extract phase grows from 1778.4 kmol/h (solvent) to 2227.1 kmol/h. The total stays constant: 1000 + 1778.4 = 2227.1 + 551.3 kmol/h.
+\item \textbf{Some heptane goes along with the extract.} 47.9 kmol/h of n-heptane (8.7\% of the heptane fed) ends up in the extract, and only 4.4 kmol/h of DMSO is lost to the raffinate. The extract (19.8 mol\% benzene, 78.1 mol\% DMSO) therefore needs further separation: benzene and heptane are distilled off from DMSO, which is recycled as regenerated solvent. The raffinate is 91.1 mol\% n-heptane, with 8.1 mol\% benzene left.
+\item \textbf{Temperature.} The extractor is adiabatic. The temperature falls to 17.7–19.1 °C, 1 to 2 K below the 20 °C of the inlets, because of the heat of mixing. This hardly affects the equilibrium.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-4}
+\caption{Flow of the raffinate phase (1st liquid, heptane-rich) and the extract phase (2nd liquid, DMSO-rich) on each stage of the extractor at a solvent flow rate of 1778.4 kmol/h (2 mol\% benzene). Feed on stage 1, solvent on stage 6.}
+\label{fig:S3.4}
+\end{figure}
+
+\textbf{Result question 4:}
+
+\begin{itemize}
+\item The two-liquid region is large: DMSO and n-heptane are almost immiscible, and benzene distributes over both phases (Figure~\ref{fig:S3.5}).
+\item Feed (45 \% benzene, 55 \% n-heptane) and solvent (2 \% benzene, 98 \% DMSO) give the mixing point $M$ with $x_{\mathrm{DMSO}} = 0.627$, $x_{\mathrm{benzene}} = 0.175$ and $x_{\mathrm{heptane}} = 0.198$ (2778.4 kmol/h in total). $M$ lies inside the two-liquid region, on the straight line between the extract ($x_{\mathrm{benzene}} = 0.198$, $x_{\mathrm{DMSO}} = 0.781$) and the raffinate ($x_{\mathrm{benzene}} = 0.081$, $x_{\mathrm{heptane}} = 0.911$): this is the overall mass balance $F + S = M = E + R$.
+\item Extract and raffinate lie on the binodal curve, at either end of the envelope.
+\item The tie lines rise from the DMSO side to the heptane side: in equilibrium the heptane-rich phase contains more benzene than the DMSO-rich phase (distribution coefficient of benzene below 1). That is why a large solvent flow ($S/F \approx 1.8$) and several stages are needed for 90 \% recovery.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-5}
+\caption{Ternary diagram DMSO – benzene – n-heptane (mole fractions) with the two-liquid region and tie lines from Aspen Plus (UNIQUAC), and the feed, solvent, mixing point, extract and raffinate of Exercise 3.5.}
+\label{fig:S3.5}
+\end{figure}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components N-HEPTANE, BENZENE, DMSO. Property method UNIQUAC; in \emph{Methods – Parameters – Binary Interaction – UNIQ-1} use \emph{Estimate missing parameters by UNIFAC}.
+\item Before going to the simulation environment, draw the ternary diagram (\emph{Analysis – Ternary Diag}). n-Heptane and DMSO are only partially miscible and the two-liquid region is large, so extraction is feasible.
+\item Flowsheet: \textbf{Extract} block. Feed and solvent at 20 °C and 1 bar; feed 1000 kmol/h, solvent 2000 kmol/h as a first estimate.
+\item Extract: 6 stages, \emph{Thermal options} = \emph{Adiabatic}. Key components: n-heptane for the first liquid phase, DMSO for the second liquid phase.
+\item Streams: feed on stage 1, solvent on stage 6. The extract leaves at the top (stage 1) and the raffinate at the bottom (stage 6).
+\item Design spec (\emph{Flowsheeting Options – Design Spec}): \emph{Define} the benzene flow in the feed (FB) and in the raffinate (RB); in \emph{Fortran} compute REC = (FB − RB)/FB; \emph{Spec} REC = 0.90 with tolerance 0.001; \emph{Vary} the mole flow of the solvent stream, e.g. 500 to 4000 kmol/h. Check the target value: a spec of 0.4 instead of 0.9 also converges, at a much lower solvent flow, but answers a different question. Vary the total mole flow of the solvent (mole fractions 0.02/0.98) to keep its composition at 2 mol\% benzene.
+\item Run and read the solvent flow rate, and the flows and compositions of extract and raffinate.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Extractive distillation of n-heptane and toluene with NMP]
+3.5 kg/s of an equimolar mixture of n-heptane and toluene is separated by extractive distillation at atmospheric pressure with N-methyl-2-pyrrolidone (NMP) as the solvent. The feed is at its boiling point and 110 kPa. NMP is fed at 630 kmol/h, 100 °C and 110 kPa.
+
+\begin{itemize}
+\item \textbf{Column C1} (extractive column): 10 theoretical stages plus a total condenser and a kettle reboiler, feed on the eighth stage counted from the top (condenser = stage 1), reflux ratio 3. NMP takes the toluene to the bottom, so the distillate rate equals the molar flow of n-heptane in the feed.
+\item \textbf{Column C2} (solvent recovery): 6 theoretical stages, reflux ratio 2.5, feed on the middle stage, distillate rate equal to the molar flow of toluene in the feed.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-6}
+\caption{Flowsheet of Exercise 3.6: the extractive column C1 (B1) with NMP on stage 3 and the hydrocarbon feed on stage 8, and the solvent recovery column C2 (B2), which separates the bottoms of C1 into toluene (DIST2) and NMP (BOT2).}
+\label{fig:S3.6}
+\end{figure}
+
+Use NRTL and let Aspen Plus estimate missing parameters with UNIFAC.
+
+\begin{enumerate}
+\item Calculate the composition of the products of both columns.
+\item Find the NMP feed stage that gives the highest n-heptane purity in the distillate of C1.
+\item With NMP on the optimal feed stage from question 2, vary the NMP flow rate from 0 to 700 kmol/h and plot the purity of n-heptane (C1) and of toluene (C2) against the solvent-to-feed ratio. What do you conclude?
+\item Make the x–y diagram of n-heptane and toluene at atmospheric pressure (without NMP). Use it to explain why ordinary distillation cannot reach the same n-heptane purity.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result question 1} (NMP 630 kmol/h on stage 3 of C1):
+
+\begin{center}
+\small
+\begin{tabular}{lllll}
+\toprule
+ & \textbf{Feed} & \textbf{NMP} & \textbf{C1 distillate} & \textbf{C1 bottoms} \\
+\midrule
+Mole flow (kmol/h) & 131.01 & 630.00 & 65.50 & 695.51 \\
+n-Heptane (kmol/h) & 65.51 & 0 & 64.59 & 0.921 \\
+Toluene (kmol/h) & 65.51 & 0 & 0.0019 & 65.51 \\
+NMP (kmol/h) & 0 & 630.00 & 0.911 & 629.09 \\
+$x_\mathrm{heptane}$ & 0.5 & 0 & \textbf{0.9861} & 0.0013 \\
+$x_\mathrm{toluene}$ & 0.5 & 0 & 3.0 × 10⁻⁵ & 0.0942 \\
+$x_\mathrm{NMP}$ & 0 & 1 & 0.0139 & 0.9045 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Column C2 (solvent recovery):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}}
+\toprule
+ & \textbf{C2 feed (= C1 bottoms)} & \textbf{C2 distillate (toluene)} & \textbf{C2 bottoms (NMP)} \\
+\midrule
+Mole flow (kmol/h) & 695.51 & 65.50 & 630.01 \\
+n-Heptane (kmol/h) & 0.921 & 0.921 & 1.6 × 10⁻⁷ \\
+Toluene (kmol/h) & 65.51 & 63.70 & 1.806 \\
+NMP (kmol/h) & 629.09 & 0.880 & 628.21 \\
+$x_\mathrm{heptane}$ & 0.0013 & 0.0141 & 2.5 × 10⁻¹⁰ \\
+$x_\mathrm{toluene}$ & 0.0942 & \textbf{0.9725} & 0.0029 \\
+$x_\mathrm{NMP}$ & 0.9045 & 0.0134 & 0.9971 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Toluene product.} The distillate of C2 holds 97.25 mol\% toluene. The impurities are the n-heptane that C1 sent to its bottoms (0.92 kmol/h, 1.4 mol\%; all of it ends up here) and NMP (0.88 kmol/h, 1.3 mol\%).
+\item \textbf{Toluene loss.} Because the distillate rate is fixed at 65.5 kmol/h (the toluene in the feed) while it also has to carry 1.8 kmol/h of n-heptane and NMP, 1.8 kmol/h of toluene (2.8\%) stays in the bottoms. The regenerated NMP (99.7 mol\%) thus contains 0.29 mol\% toluene, which is recycled to C1 in a real process.
+\item \textbf{Solvent balance.} Of the 630 kmol/h NMP fed, 628.2 kmol/h is recovered in the bottoms of C2; 0.91 kmol/h leaves with the C1 distillate and 0.88 kmol/h with the C2 distillate. These 1.8 kmol/h (0.28\%) must be made up with fresh NMP.
+\item \textbf{NMP does its job.} Practically all toluene goes to the bottoms of C1 (0.002 of 65.5 kmol/h in the distillate), and 98.6\% of the n-heptane leaves over the top. Without NMP the same column only reaches an n-heptane purity of 0.72 (question 3): n-heptane (98.4 °C) and toluene (110.6 °C) boil too close together and form a nearly ideal mixture that 10 stages cannot separate.
+\item \textbf{The impurity in the distillate is NMP, not toluene.} The C1 distillate holds 1.39 mol\% NMP against only 0.003 mol\% toluene. With NMP on stage 3, only one stage lies between the solvent feed and the condenser to knock the NMP back down. The NMP that leaves with the distillate (0.91 kmol/h, 0.14\% of the solvent) is lost and must be made up.
+\end{itemize}
+
+\textbf{Result question 2} (sensitivity analysis on the NMP feed stage of C1):
+
+\begin{center}
+\small
+\begin{tabular}{llllllll}
+\toprule
+\textbf{NMP feed stage} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+\midrule
+$x_\mathrm{heptane}$ in C1 distillate & 0.9643 & 0.9861 & 0.9931 & \textbf{0.9959} & 0.9957 & 0.9902 & 0.9637 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-7}
+\caption{Mole fraction of n-heptane in the distillate of C1 against the NMP feed stage (condenser = stage 1, hydrocarbon feed on stage 8). The base case of question 1 has NMP on stage 3; the highest purity, 0.9959, is reached with NMP on stage 5.}
+\label{fig:S3.7}
+\end{figure}
+
+The best NMP feed stage is \textbf{stage 5} (0.9959; stage 6 is almost as good, 0.9957). There are two competing effects:
+
+\begin{itemize}
+\item \textbf{Too high} (stage 2 or 3): there are too few stages above the NMP feed to separate the NMP (boiling point 202 °C) from the n-heptane, so NMP is entrained into the distillate.
+\item \textbf{Too low} (stage 7 or 8): the extractive section between the NMP feed and the hydrocarbon feed becomes too short to hold the toluene back. With NMP on the feed stage (stage 8) there is no extractive section at all and toluene reaches the distillate.
+\end{itemize}
+
+Stages 5–6 balance both: enough stages above the NMP feed to strip the NMP from the vapour and enough stages below it for the extractive separation.
+
+\textbf{Result question 3} (sensitivity analysis on the NMP flow, 0 to 700 kmol/h, with NMP on stage 5 from question 2; $n_F$ = 131.0 kmol/h):
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}}
+\toprule
+\textbf{NMP (kmol/h)} & \textbf{0} & \textbf{50} & \textbf{100} & \textbf{150} & \textbf{200} & \textbf{250} & \textbf{300} & \textbf{400} & \textbf{500} & \textbf{630} & \textbf{700} \\
+\midrule
+$n_\mathrm{NMP}/n_F$ & 0 & 0.38 & 0.76 & 1.14 & 1.53 & 1.91 & 2.29 & 3.05 & 3.82 & 4.81 & 5.34 \\
+n-Heptane purity (C1) & 0.7234 & 0.9098 & 0.9636 & 0.9809 & 0.9879 & 0.9912 & 0.9930 & 0.9947 & 0.9955 & 0.9959 & 0.9960 \\
+Toluene purity (C2) & 0.7233 & 0.9095 & 0.9632 & 0.9802 & 0.9866 & 0.9892 & \textbf{0.9901} & 0.9889 & 0.9853 & 0.9774 & 0.9716 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-8}
+\caption{Mole fraction of n-heptane in the distillate of C1 and of toluene in the distillate of C2 against the solvent-to-feed ratio. The point without NMP (purities 0.72) is left out of the plot. NMP on stage 5. The toluene purity is highest at $n_\mathrm{NMP}/n_F$ ≈ 2.3; the base case of question 1 (630 kmol/h) lies far to the right.}
+\label{fig:S3.8}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Up to }\textbf{$n_\mathrm{NMP}/n_F$}\textbf{ ≈ 1.5} both purities rise steeply: every extra kmol of NMP lowers the volatility of toluene further.
+\item \textbf{Above }\textbf{$n_\mathrm{NMP}/n_F$}\textbf{ ≈ 2.3} the n-heptane purity still rises, but slowly: from 0.993 to 0.996 at 700 kmol/h; above 450 kmol/h the gain is less than 0.001. The toluene purity of C2 passes a maximum of \textbf{0.990 at 300 kmol/h} ($n_\mathrm{NMP}/n_F$ = 2.3) and then drops to 0.972. Column C2, with only 6 stages and a fixed distillate rate, cannot strip the toluene cleanly from an ever larger amount of NMP, and part of the NMP ends up in its distillate.
+\item \textbf{Effect of the NMP feed stage.} Compared with NMP on stage 3 (base case), stage 5 gives clearly higher purities above 150 kmol/h NMP: at 630 kmol/h 0.9959 instead of 0.9861 for n-heptane and 0.977 instead of 0.973 for toluene. With little solvent (50–100 kmol/h) stage 3 is better (0.933 against 0.910 at 50 kmol/h), because the longer extractive section then matters more than the NMP entrainment. The optimal feed stage thus depends on the NMP flow: the two variables interact, so after optimizing the NMP flow it is good practice to check the feed stage once more.
+\item \textbf{Conclusion:} with NMP on stage 5, a solvent-to-feed ratio of about 2.3 (300 kmol/h NMP) gives the best overall result: n-heptane 0.993 and toluene 0.990. The 630 kmol/h of the base case (ratio 4.8) gives slightly purer n-heptane (0.996) but a worse toluene product (0.977), and twice as much solvent has to be pumped, heated and regenerated. More NMP only pays off if C2 gets more stages or a higher reflux ratio.
+\end{itemize}
+
+\textbf{Result question 4} (x–y diagram of n-heptane/toluene at 1.013 bar, NRTL):
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s3-9}
+\caption{x–y diagram of n-heptane/toluene at 1.013 bar without solvent (NRTL). The relative volatility falls from about 1.9 at low n-heptane fractions to about 1.2 at x = 0.9, where the equilibrium curve runs close to the diagonal.}
+\label{fig:S3.9}
+\end{figure}
+
+\begin{itemize}
+\item The equilibrium curve lies close to the diagonal over the whole range. The relative volatility $\alpha = \frac{y/(1-y)}{x/(1-x)}$ is about 1.9 at x = 0.1 (y = 0.17), but only about 1.2 at x = 0.9 (y = 0.91): exactly in the region of the desired product, the vapour is hardly richer in n-heptane than the liquid. The mixture is non-ideal (n-heptane and toluene boil 12 K apart, which would give $\alpha$ ≈ 1.5 for an ideal mixture), and the curve pinches towards the diagonal at the n-heptane-rich end.
+\item Each stage therefore gives only a small enrichment near the top of the column, and many stages and a high reflux ratio are needed to get above about 0.95 n-heptane. That is why C1 without NMP only reaches an n-heptane purity of 0.72 with 10 stages and a reflux ratio of 3 (question 3), against 0.996 with NMP.
+\item NMP lowers the volatility of toluene much more than that of n-heptane. In the presence of NMP the relative volatility of n-heptane to toluene becomes much larger, so the same column achieves a sharp separation.
+\end{itemize}
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components N-HEPTANE, TOLUENE, NMP (N-methyl-2-pyrrolidone). Property method NRTL; estimate missing binary parameters with UNIFAC.
+\item Feed: vapour fraction 0, 110 kPa, mass flow 3.5 kg/s, mole fractions 0.5/0.5.
+\item NMP stream: 100 °C, 110 kPa, 630 kmol/h of pure NMP.
+\item C1 (\textbf{RadFrac}): 12 stages in Aspen Plus (10 theoretical + condenser + reboiler), \emph{Total} condenser, \emph{Kettle} reboiler, reflux ratio 3, distillate rate = n-heptane in the feed (≈ 65.5 kmol/h). Feed on stage 8 (\emph{Above-Stage}); NMP on a stage near the top, e.g. stage 3, as a first guess. Top pressure 1 atm.
+\item C2 (\textbf{RadFrac}): bottoms of C1 as feed, 8 stages in Aspen Plus (6 + condenser + reboiler), feed on the middle stage, reflux ratio 2.5, distillate rate = toluene in the feed (≈ 65.5 kmol/h).
+\item Question 2: sensitivity analysis with the NMP feed stage of C1 as \emph{Vary} (2 to 8) and the n-heptane mole fraction in the C1 distillate as \emph{Define}. Too close to the top, NMP is entrained into the distillate; too low, the top stages separate poorly and toluene ends up in the distillate.
+\item Question 3: first set the NMP feed stage of C1 to the optimum of question 2 (stage 5). Then run a sensitivity analysis with the NMP mole flow as \emph{Vary} (0 to 700 kmol/h) and the n-heptane purity (C1 distillate) and toluene purity (C2 distillate) as \emph{Define}. Plot both against $n_{NMP}/n_F$.
+\item Question 4: in the properties environment, \emph{Analysis – Binary}, components N-HEPTANE and TOLUENE, analysis type \emph{Txy}, pressure 1.013 bar, property method NRTL. Run the analysis and plot the \emph{y-x} diagram.
+\end{enumerate}
+\end{solution}

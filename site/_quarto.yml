@@ -1,0 +1,64 @@
+project:
+  type: book
+  output-dir: _book
+
+lang: en
+
+book:
+  title: "Chemical Engineering Computing"
+  subtitle: "Process simulation with Aspen Plus"
+  author: "Stijn De Jonge"
+  date: "2026-2027"
+  search: true
+  page-navigation: true
+  navbar:
+    left:
+      - text: "About the course"
+        href: index.qmd
+      - text: "Lessons"
+        menu:
+          - lesson-1.qmd
+          - lesson-2.qmd
+          - lesson-3.qmd
+          - lesson-4.qmd
+          - review.qmd
+          - blocks.qmd
+          - access.qmd
+    right:
+      - text: "PDF"
+        href: cec.pdf
+        icon: file-earmark-pdf
+      - text: "Toledo"
+        href: https://toledo.kuleuven.be
+        icon: box-arrow-up-right
+  chapters:
+    - index.qmd
+    - lesson-1.qmd
+    - lesson-2.qmd
+    - lesson-3.qmd
+    - lesson-4.qmd
+    - review.qmd
+  appendices:
+    - blocks.qmd
+    - access.qmd
+  page-footer:
+    center: "Chemical Engineering Computing · KU Leuven · Faculty of Engineering Technology, Campus Group T"
+
+crossref:
+  title-delim: "."
+
+format:
+  html:
+    theme:
+      light: [cosmo, kleuren-licht.scss, stijl.scss]
+      dark: [darkly, kleuren-donker.scss, stijl.scss]
+    number-sections: true
+    number-depth: 3
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    include-in-header: [_bronnen.html, _docent.html]
+    html-math-method: mathjax
+    include-after-body: _figuurlabels.html
+    fig-align: center
+    smooth-scroll: true

@@ -1,0 +1,144 @@
+% Appendix: overview of blocks – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Overview of Aspen Plus blocks}
+\label{ch:blocks}
+%==============================================================================
+
+\section{Mixers and splitters}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+Mixer & Combine several streams into one stream & 1, 2 \\
+FSplit & Split one stream into two or more streams based on split fraction, flow, flow of a component, etc. & 1, 2, 4 \\
+SSplit & Divide a stream into substreams & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Separators}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+Flash2 & Rigorous vapour–liquid or vapour–liquid–liquid split, two outlets & 1 \\
+Flash3 & Rigorous vapour–liquid–liquid split with three outlet streams & 1 \\
+Decanter & Separate two liquid phases & 1, 3 \\
+Sep & Split fractions for every component & 4 \\
+Sep2 & Separation based on flows, purities or recoveries & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Heat exchangers}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+Heater & Heaters, coolers, condensers, fired heaters & 1, 2 \\
+HeatX & Co- and counter-current two-stream heat exchangers & 2 \\
+MHeatX & Multistream heat exchanger, e.g. LNG or cold box & – \\
+HXFlux & Heat transfer calculation model, including furnace & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Columns}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.06\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+DSTWU & Shortcut distillation with the Winn–Underwood–Gilliland equations and correlations & 3 \\
+Distl & Edmister shortcut distillation & 3 \\
+RadFrac & Rigorous two- and three-phase absorber, stripper and distillation columns with stages & 3 \\
+Extract & Liquid–liquid extraction & 3 \\
+MultiFrac, SCFrac, PetroFrac, BatchSep & Specialised units for specific applications & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Reactors}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+RStoic & Stoichiometric: fractional conversion or extent of reaction & 4 \\
+RYield & Non-stoichiometric, based on a yield distribution & 4 \\
+REquil & Rigorous equilibrium using Gibbs free energy and user-specified reactions & 4 \\
+RGibbs & Rigorous equilibrium by Gibbs free energy minimisation over all possible reactions, including multiphase & 4 \\
+RCSTR & Continuous stirred-tank reactor; specify volume & 4 \\
+RPlug & Plug flow reactor; specify length and diameter of the tube & 4 \\
+RBatch & Batch reactor; specify cycle times & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+RCSTR, RPlug and RBatch require a reaction set with a rate expression.
+
+\section{Pressure changers}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+Pump & Pump or hydraulic turbine & 2 \\
+Compr & Compressor or turbine & 2 \\
+MCompr & Multistage compressor & 2, 4 \\
+Valve & Adiabatic pressure reduction & 1, 2 \\
+Pipe, Pipeline & Pipe with constant diameter and rise; pipeline with multiple segments & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Model analysis tools}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.53\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}}
+\toprule
+\textbf{Tool} & \textbf{Description} & \textbf{Lesson} \\
+\midrule
+Sensitivity & Vary an input over a range and tabulate results (Vary, Define, Tabulate) & 3 \\
+Design Spec & Adjust an input until a target is met (Define, Spec, Vary) & 3 \\
+Calculator & Calculate or set variables with Fortran or Excel & 2, 3 \\
+Optimization, Constraint & Minimise or maximise an objective function under constraints & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Property methods used in the course}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}}
+\toprule
+\textbf{Property method} & \textbf{Type} & \textbf{Typical use in the course} \\
+\midrule
+IDEAL & Ideal liquid and ideal gas & Reference case for comparison \\
+NRTL, NRTL-RK & Activity coefficient (+ Redlich–Kwong vapour) & Polar mixtures at low pressure: ethanol/water, BTX, acetone/methanol/butanol \\
+WILSON, WILS-2 & Activity coefficient & Butanol/water, acetone absorption, ethanol/water \\
+UNIQUAC, UNIFAC & Activity coefficient (UNIFAC predictive) & Polar mixtures; UNIFAC when no parameters are available \\
+PENG-ROB & Equation of state & Hydrocarbons, light gases, high pressure, air separation \\
+RK-SOAVE (SRK) & Equation of state & Hydrocarbons, light gases \\
+STEAMNBS & Steam tables & Pure water and steam: water networks (L1), steam cycles \\
+REFPROP & NIST reference fluid properties & Refrigerants (R290, R32) in heat pumps \\
+\bottomrule
+\end{tabular}
+\end{center}

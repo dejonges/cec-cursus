@@ -1,0 +1,23 @@
+/*-- scss:defaults --*/
+// ===== Kleuren voor de LICHTE weergave =====
+$primary:      #1f5f6e;   // hoofdkleur: diep petrol (links, sectienummers)
+$body-bg:      #faf9f5;   // achtergrond: warm crème
+$body-color:   #1f1e1b;   // tekstkleur: bijna zwart, warm
+$link-color:   $primary;
+$navbar-bg:    $body-bg;  // achtergrond van de menubalk bovenaan
+$navbar-fg:    #3d3a35;
+
+/*-- scss:rules --*/
+:root {
+  --accent:        #1f5f6e;
+  --tekst-zacht:   #5e5a52;   // grijze hulptekst (inhoudstafel, bijschriften)
+  --rand:          #e6e2d8;   // fijne lijnen
+  --vlak:          #ecebe5;   // grijs vlak voor het actieve menu-item
+  --zoek:          #ffffff;
+  // Kaders: achtergrond / rand / tekst per type
+  --info-bg: #eef4fb;  --info-rand: #c9dcf2;  --info-tekst: #1d4d86;   // toepassing
+  --tip-bg:  #eef7ef;  --tip-rand:  #c8e3cc;  --tip-tekst:  #2c6a37;   // voorbeeld
+  --let-bg:  #fdf8e3;  --let-rand:  #f1e2a6;  --let-tekst:  #7a5a0c;   // definitie
+  --bes-bg:  #f4f0fa;  --bes-rand:  #ddd2ee;  --bes-tekst:  #57407e;   // besluit
+  --ref-bg:  #fcf0ee;  --ref-rand:  #f0cfc8;  --ref-tekst:  #8a3b2c;   // reflectievragen
+}

@@ -1,0 +1,36 @@
+% Preface – converted from Notion on 30 Nov 2026. This file is the source from now on.
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+Every chemical engineer who designs or improves a process ends up solving the same set of equations: mass and energy balances, phase equilibria, reaction kinetics and transport relations, for every unit in the plant and for all the streams that connect them. For a single unit this can be done by hand, as you did in the courses \emph{Inleiding tot de Procestechnologie} and \emph{Scheidingstechnieken}. For a complete process, with recycles, many components and non-ideal thermodynamics, it cannot.
+
+Process simulators such as Aspen Plus solve these equations for you. They contain models for the most common unit operations, large databases of physical properties and robust numerical methods. This makes it possible to explore a design in hours instead of weeks: to compare alternatives, to find the operating conditions that meet a specification, and to estimate the energy use, the cost and the $\mathrm{CO_2}$ emissions of a process.
+
+That power comes with a responsibility. A simulator always gives an answer, but it does not check whether the answer is meaningful. The choice of the property method, the choice of the unit models and the specifications remain the engineer's decisions. A wrong choice gives results that look perfectly reasonable and are completely wrong: garbage in, garbage out. The most important skill in this course is therefore not knowing where to click, but knowing what to check.
+
+The course follows the logic of process design. We start with the basics of Aspen Plus and the choice of physical property models. We then model the main unit operations one by one: heat exchangers and pressure changers, distillation and absorption, and reactors. Along the way you learn the tools to steer a simulation towards a target: sensitivity analyses, design specs, utilities, recycles and optimisation. In the review session everything comes together in exercises that combine several lessons, like the test.
+
+Each lesson combines a short theoretical introduction with a worked example that we build together, followed by exercises that you solve on your own in Aspen Plus. The course builds on the theory of \emph{Physical Chemistry}, \emph{Introduction to Process Technology} and \emph{Separation Technology}: where the physics of a unit was explained there, we refer to it.
+
+After this course you can set up and solve a steady-state process simulation in Aspen Plus, justify the choices you made, and critically judge whether the results make sense.
+
+\section*{How to read this course}
+
+Every lesson starts with a box \emph{In this lesson} with what you learn, followed by a short theoretical introduction. The other boxes have a fixed meaning:
+
+\begin{itemize}
+\item \textbf{Blue boxes} give a step-by-step procedure in Aspen Plus.
+\item \textbf{Green boxes} are worked examples, built together in class: the problem, the approach in Aspen Plus and the results.
+\item \textbf{Yellow boxes} (\emph{Tip}) contain an important insight or a practical tip; \textbf{red boxes} (\emph{Watch out}) a pitfall or an assumption that was not in the problem statement.
+\item The \textbf{orange box} at the end of every lesson summarises the key points.
+\item Every lesson ends with \textbf{exercises}. Each exercise is followed by its \textbf{solution}: the final result and the approach in Aspen Plus. Try the exercise yourself first! On the website the solution is collapsed under the exercise.
+\end{itemize}
+
+Appendix~\ref{ch:blocks} lists all Aspen Plus blocks and property methods used in the course, with the lesson where they are introduced. Appendix~\ref{ch:access} explains how to work with Aspen Plus from home (terminal server) and in the computer rooms.
+
+\section*{References}
+
+\begin{itemize}
+\item J.~Haydary, \emph{Chemical Process Design and Simulation: Aspen Plus and Aspen HYSYS Applications}, Wiley / AIChE, 2019. Main reference of the course; we only use the Aspen Plus parts.
+\item B.~A.~Finlayson, \emph{Introduction to Chemical Engineering Computing}, 2nd edition, Wiley, 2012. Chapters 3 to 8.
+\end{itemize}

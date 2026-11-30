@@ -1,0 +1,51 @@
+# Welcome {.unnumbered}
+
+This is the online version of the course **Chemical Engineering Computing – Process simulation with Aspen Plus** (phase 3, bachelor chemical engineering, KU Leuven Campus Group T). You can read it in any browser, on your laptop or your phone. Changes by the lecturer appear here automatically. The book version is available as a PDF (button at the top right).
+
+## Schedule 2026–2027
+
+| Session | Date | Duration | Topic |
+|---|---|---|---|
+| L1 | 29/10/2026 | 4 h | Introduction to process simulation and physical properties |
+| L2 | 5/11/2026 | 4 h | Heat exchangers and pressure changers |
+| L3 | 12/11/2026 | 4 h | Distillation, absorption and sensitivity analysis |
+| L4 | 26/11/2026 | 4 h | Reactors, recycle and optimisation |
+| L4 | 3/12/2026 | 4 h | Reactors, recycle and optimisation – finishing the exercises |
+| R | 10/12/2026 | 2 h | Review session – practice for the test |
+| Test | 17/12/2026 | | Test in Aspen Plus |
+
+A 4-hour session consists of about 45 minutes of theory, the worked example built together in Aspen Plus, and then the exercises on your own with guidance.
+
+Every chemical engineer who designs or improves a process ends up solving the same set of equations: mass and energy balances, phase equilibria, reaction kinetics and transport relations, for every unit in the plant and for all the streams that connect them. For a single unit this can be done by hand, as you did in the courses *Inleiding tot de Procestechnologie* and *Scheidingstechnieken*. For a complete process, with recycles, many components and non-ideal thermodynamics, it cannot.
+
+Process simulators such as Aspen Plus solve these equations for you. They contain models for the most common unit operations, large databases of physical properties and robust numerical methods. This makes it possible to explore a design in hours instead of weeks: to compare alternatives, to find the operating conditions that meet a specification, and to estimate the energy use, the cost and the $\mathrm{CO_2}$ emissions of a process.
+
+That power comes with a responsibility. A simulator always gives an answer, but it does not check whether the answer is meaningful. The choice of the property method, the choice of the unit models and the specifications remain the engineer's decisions. A wrong choice gives results that look perfectly reasonable and are completely wrong: garbage in, garbage out. The most important skill in this course is therefore not knowing where to click, but knowing what to check.
+
+The course follows the logic of process design. We start with the basics of Aspen Plus and the choice of physical property models. We then model the main unit operations one by one: heat exchangers and pressure changers, distillation and absorption, and reactors. Along the way you learn the tools to steer a simulation towards a target: sensitivity analyses, design specs, utilities, recycles and optimisation. In the review session everything comes together in exercises that combine several lessons, like the test.
+
+Each lesson combines a short theoretical introduction with a worked example that we build together, followed by exercises that you solve on your own in Aspen Plus. The course builds on the theory of *Physical Chemistry*, *Introduction to Process Technology* and *Separation Technology*: where the physics of a unit was explained there, we refer to it.
+
+After this course you can set up and solve a steady-state process simulation in Aspen Plus, justify the choices you made, and critically judge whether the results make sense.
+
+## How to read this course
+
+Every lesson starts with a box *In this lesson* with what you learn, followed by a short theoretical introduction. The other boxes have a fixed meaning:
+
+-   **Blue boxes** give a step-by-step procedure in Aspen Plus.
+
+-   **Green boxes** are worked examples, built together in class: the problem, the approach in Aspen Plus and the results.
+
+-   **Yellow boxes** (*Tip*) contain an important insight or a practical tip; **red boxes** (*Watch out*) a pitfall or an assumption that was not in the problem statement.
+
+-   The **orange box** at the end of every lesson summarises the key points.
+
+-   Every lesson ends with **exercises**. Each exercise is followed by its **solution**: the final result and the approach in Aspen Plus. Try the exercise yourself first! Here on the website the solution is collapsed under the exercise: click it to open it.
+
+Appendix [\[ch:blocks\]](#ch:blocks){reference-type="ref" reference="ch:blocks"} lists all Aspen Plus blocks and property methods used in the course, with the lesson where they are introduced. Appendix [\[ch:access\]](#ch:access){reference-type="ref" reference="ch:access"} explains how to work with Aspen Plus from home (terminal server) and in the computer rooms.
+
+## References
+
+-   J. Haydary, *Chemical Process Design and Simulation: Aspen Plus and Aspen HYSYS Applications*, Wiley / AIChE, 2019. Main reference of the course; we only use the Aspen Plus parts.
+
+-   B. A. Finlayson, *Introduction to Chemical Engineering Computing*, 2nd edition, Wiley, 2012. Chapters 3 to 8.

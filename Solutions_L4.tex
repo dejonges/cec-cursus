@@ -1,0 +1,216 @@
+% Exercises and solutions of Lesson 4 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+% \begin{exercise}[title] ... \end{exercise}   problem statement
+% \begin{solution} ... \end{solution}          result and approach (switch \solutionstrue/false in main.tex)
+
+\begin{exercise}[Plug flow versus CSTR]
+Take the toluene hydrodealkylation reactor of Example 4.1.
+
+\begin{enumerate}
+\item Replace the RPlug by an RCSTR with the same total volume and temperature. Compare the conversion.
+\item Which CSTR volume gives the same conversion as the plug flow reactor? Use a sensitivity analysis or a design spec.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s4-1}
+\caption{Exercise 4.1: the feed of Example 4.1 in (a) the RPlug reactor of Example 4.1 (toluene conversion 0.94) and (b) an RCSTR with the same volume and temperature.}
+\label{fig:S4.1}
+\end{figure}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result}:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}}
+\toprule
+\textbf{Reactor} & \textbf{Volume (m³)} & \textbf{Toluene out (kmol/h)} & \textbf{Toluene conversion} \\
+\midrule
+RPlug (Example 4.1) & 1.57 & 4.11 & 0.941 \\
+RCSTR, same volume (question 1) & 1.57 & 18.34 & 0.738 \\
+RCSTR, design spec (question 2) & \textbf{9.14} & 4.11 & 0.941 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With the same volume the CSTR converts only 74 \% of the toluene instead of 94 \%. To reach the conversion of the plug flow reactor, the CSTR needs 9.14 m³, about 5.8 times the volume. The reason: a CSTR is perfectly mixed, so the whole reactor operates at the outlet composition, where the toluene concentration and therefore the rate are lowest. In the plug flow reactor most of the toluene reacts near the inlet, at high concentration (Figure~\ref{fig:4.2}).
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Total volume of the plug flow reactor: $V = n_{tubes}\cdot \frac{\pi}{4} d^2 L = 500 \cdot \frac{\pi}{4}\cdot 0.02^2 \cdot 10 = 1.57\ \text{m}^3$.
+\item \textbf{RCSTR:} temperature 815 °C, pressure 26 bar, volume 1.57 m³, valid phases \emph{Vapor-Only}, same reaction set (reacting phase \emph{Vapor}, see the note at Example 4.1).
+\item Compare the toluene conversion of both reactors.
+\item Design spec: toluene conversion of the RCSTR = conversion of the RPlug, varying the RCSTR volume.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Phenol hydrogenation with hydrogen recycle]
+Phenol is hydrogenated to cyclohexanol at 160 °C and 2 MPa:
+
+\[
+\mathrm{C_6H_5OH + 3\,H_2 \rightarrow C_6H_{11}OH} \quad \text{(conversion of phenol: 90\%)}
+\]
+
+Fresh hydrogen at 25 °C and 2 MPa is mixed with the recycled hydrogen streams. The mixer outlet must contain 10 times the theoretical hydrogen requirement of the reaction. This hydrogen is heated to 120 °C by the reaction products and then mixed with phenol (100 kmol/h, 25 °C, 2 MPa); the mixture enters the reactor.
+
+After heating the hydrogen, the reaction products go to a high-pressure separator (40 °C, 1.9 MPa, cooled with cooling water), where hydrogen is separated. The liquid is let down to 1 atm in a low-pressure separator, where the remaining gas is separated. The liquid from the low-pressure separator, a mixture of phenol and cyclohexanol, is separated by vacuum distillation in a column with five theoretical stages and a partial (vapour–liquid) condenser at 60 °C, a reflux ratio of 2 and a pressure of 5 kPa. The distillate rate is 80 kmol/h. The physical method for this case is PENG-ROB.
+
+Set the fresh hydrogen flow with a \textbf{Calculator}, not with a design spec. The hydrogen loop has no purge, so at steady state the fresh hydrogen can only be equal to the hydrogen that reacts plus the small amount that leaves dissolved in the liquids. A design spec that varies the fresh hydrogen until the mixer outlet contains 3000 kmol/h therefore has no solution: extra fresh hydrogen has no way out and accumulates in the recycle. A Calculator sets the fresh hydrogen to 3000 kmol/h minus the recycled hydrogen in every iteration; once the recycle has converged, the fresh hydrogen equals the consumption.
+
+Simulate the process and report:
+
+\begin{enumerate}
+\item the flow rate of fresh hydrogen;
+\item the temperature of the mixture entering the reactor;
+\item the heat of reaction;
+\item the cooling water flow rate needed to keep the reactor at 160 °C (use the cooling water utility of Aspen Plus with its default conditions, 20 → 25 °C).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s4-2}
+\caption{Flowsheet of Exercise 4.2: fresh and recycled hydrogen are heated to 120 °C in a HeatX by the reaction products, mixed with phenol and hydrogenated in RStoic. Hydrogen is recovered in a high-pressure (40 °C, 1.9 MPa) and a low-pressure (1 atm) Flash2 and recycled; the phenol–cyclohexanol mixture is separated by vacuum distillation in RadFrac.}
+\label{fig:S4.2}
+\end{figure}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result}:
+
+\begin{enumerate}
+\item Fresh hydrogen: \textbf{270.2 kmol/h} (544.6 kg/h). 90 kmol/h phenol reacts and consumes 270 kmol/h $\mathrm{H_2}$; only 0.16 kmol/h leaves dissolved in the liquids.
+\item Mixture entering the reactor: \textbf{100.2 °C} (3101 kmol/h, vapour fraction 0.97).
+\item Heat of reaction (heat duty of RStoic at 160 °C): \textbf{−1960 kW}.
+\item Cooling water (20 → 25 °C): \textbf{≈ 338 t/h}. Check: 1959 kW / (4.18 kJ/(kg·K) × 5 K) = 94 kg/s.
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Stream} & \textbf{T (°C)} & \textbf{p (bar)} & \textbf{Flow (kmol/h)} \\
+\midrule
+Fresh $\mathrm{H_2}$ & 25 & 20 & 270.2 \\
+$\mathrm{H_2}$ mixer outlet (to HeatX) & 38.7 & 19 & 3001.4 \\
+$\mathrm{H_2}$ after HeatX & 120 & 19 & 3001.4 \\
+Reactor inlet & 100.2 & 19 & 3101.4 \\
+Reactor outlet & 160 & 20 & 2831.3 \\
+Products after HeatX & 115.1 & 20 & 2831.3 \\
+High-pressure recycle (40 °C flash) & 40 & 19 & 2730.9 \\
+Low-pressure gas after compressor & 574.6 & 20 & 0.36 \\
+Column feed & 40.9 & 1.013 & 100.0 \\
+Distillate (mainly cyclohexanol) & 72.7 & 0.05 & 80.0 \\
+Bottoms (mainly phenol) & 78.9 & 0.05 & 20.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mass balance: 544.6 kg/h $\mathrm{H_2}$ + 9411.3 kg/h phenol = 8006.8 + 1949.1 = 9955.9 kg/h. The compressor outlet is very hot (575 °C) because the small low-pressure gas stream is compressed from 1 atm to 20 bar in one stage; this hardly affects the mixer temperature since the stream is only 0.36 kmol/h.
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Components: PHENOL, $\mathrm{H_2}$, CYCLOHEXANOL. Property method: PENG-ROB; check the phenol/cyclohexanol VLE at 5 kPa.
+\item Reactor: \textbf{RStoic} at 160 °C and 2 MPa, fractional conversion 0.90 of phenol; calculate the heat of reaction.
+\item Heat exchange: a \textbf{HeatX} with the cold hydrogen heated to 120 °C (cold outlet temperature spec) and the reactor products as the hot stream. Alternatively, as a first step, two Heaters linked by a heat stream.
+\item Separation: \textbf{Flash2} at 40 °C and 1.9 MPa → vapour = $\mathrm{H_2}$ recycle (cooling the products to 40 °C also keeps cyclohexanol out of the recycle). Without this cooling the recycled hydrogen returns at the hot outlet temperature of the HeatX, so the cold inlet is almost as hot as the hot outlet and HeatX reports an invalid cold stream (ΔT < 1 K); liquid → valve to 1 atm → \textbf{Flash2} → vapour = second $\mathrm{H_2}$ recycle (via a compressor back to 2 MPa; set the valid phases of the compressor to \emph{Vapor-Liquid}); liquid → \textbf{RadFrac}: 5 theoretical stages, i.e. 7 stages in Aspen Plus including condenser and reboiler (the convention Haydary uses in Example 6.5), \emph{Partial-Vapor-Liquid} condenser at 60 °C, R = 2, D = 80 kmol/h, 5 kPa. Cyclohexanol (bp 161 °C) is the lighter component and leaves in the distillate.
+\item Recycle: mix fresh $\mathrm{H_2}$ with both recycle streams. Add a \textbf{Calculator}, executed before the $\mathrm{H_2}$ mixer: import the $\mathrm{H_2}$ mole flow of the high-pressure recycle (R6) and of the compressed low-pressure recycle (R11), export the $\mathrm{H_2}$ mole flow of the fresh feed, and write $F_{H_2} = 3000 - R_6 - R_{11}$. Make the high-pressure recycle the tear stream (\emph{Convergence – Tear}) and give it an initial estimate close to the solution, about 2700 kmol/h $\mathrm{H_2}$ at 40 °C and 1.9 MPa, so that the HeatX receives a realistic cold stream from the first iteration. At convergence the fresh $\mathrm{H_2}$ equals the consumption (≈ 270 kmol/h plus the dissolved losses). The recycle needs no purge here because the feeds contain no inerts; in a real plant impurities in the hydrogen would require one (Lesson 4, section 4.5).
+\item Results: fresh $\mathrm{H_2}$ flow from the Calculator (stream table); reactor inlet temperature from the mixer outlet; heat of reaction from RStoic (\emph{Results – Reactions}); reactor duty from \emph{Results – Summary}.
+\item Cooling water: define a \textbf{cooling water utility} (\emph{Utilities – New}, type Water) with the default conditions (20 → 25 °C) and assign it to RStoic (\emph{Utility} tab). The required flow is under \emph{Results – Utilities}. Check by hand: $\dot m = |Q| / (c_p\,\Delta T)$ with $\Delta T$ = 5 K.
+\end{enumerate}
+\end{solution}
+
+\begin{exercise}[Acetone, methanol and butanol: utilities and optimisation]
+A feed of 100 kmol/h at 1 bar and 25 °C contains 27 mol\% acetone, 38 mol\% methanol and 35 mol\% n-butanol. It is separated in three columns into n-butanol, acetone and methanol. Acetone and methanol form an azeotrope whose composition depends on pressure, so the third column operates at high pressure. Use NRTL-RK. All output streams must have a purity of at least 98 mol\%.
+
+\begin{center}
+\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Column} & \textbf{Pressure} & \textbf{Trays} & \textbf{Reflux ratio (RR)} & \textbf{Boilup ratio (RB)} \\
+\midrule
+DC1 & 1 bar & 13 & 2.9 & 5.1 \\
+DC2 & 1 bar & 10 & 6.1 & 6.4 \\
+DC3 & 20 bar & 10 & 2 & 15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Utilities.} Define the following utilities and connect the right utility to each block (questions 1–4):
+
+\begin{itemize}
+\item LP steam – default conditions with the European $\mathrm{CO_2}$ emission factor
+\item MP steam – default conditions with the European $\mathrm{CO_2}$ emission factor
+\item HP steam – default conditions with the European $\mathrm{CO_2}$ emission factor
+\item Electricity – 13.2 cents/kWh, 78.65 kg $\mathrm{CO_2}$/GJ, efficiency 1
+\item Cooling water
+\item LP steam generator – default conditions with the European $\mathrm{CO_2}$ emission factor
+\end{itemize}
+
+\textbf{Optimisation.} Finally, minimise the total energy cost by varying the boilup ratio of column 1, the boilup ratio of column 2 and the reflux ratio of column 3 (questions 5–6). Constraint: all three products must have purities of 98 mol\% or greater.
+
+\begin{enumerate}
+\item \emph{Utilities:} what is the cost of operating the pump, in \$/h?
+\item \emph{Utilities:} what is the cost of operating the reboiler of the third column, in \$/h?
+\item \emph{Utilities:} how much money do you make by using boiler feedwater (LP steam generation)?
+\item \emph{Utilities:} what are the total direct $\mathrm{CO_2}$ emissions of the second column?
+\item \emph{Optimisation:} what is the value of the objective function (in \$/h) before the optimisation?
+\item \emph{Optimisation:} what is the value of the objective function (in \$/h) after the optimisation?
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-s4-3}
+\caption{Flowsheet of Exercise 4.3: DC1 (1 bar) receives the feed and the recycle from DC3. Its distillate, the low-pressure acetone–methanol azeotrope, is pumped to 20 bar and fed to DC3, which produces acetone as bottoms; the distillate of DC3, the high-pressure azeotrope, returns to DC1 through a valve. The bottoms of DC1 (methanol + n-butanol) are separated in DC2 (1 bar) into methanol (distillate) and n-butanol (bottoms).}
+\label{fig:S4.3}
+\end{figure}
+\end{exercise}
+
+\begin{solution}
+\textbf{Result}:
+
+\begin{enumerate}
+\item Pump (electricity): \textbf{0.94 \$/h}.
+\item Reboiler of DC3: \textbf{12.02 \$/h}.
+\item LP steam generation in the condenser of DC3 (165 °C): a credit of \textbf{7.23 \$/h}.
+\item Direct $\mathrm{CO_2}$ emissions of DC2: \textbf{586.3 kg/h}.
+\item Objective function before optimisation: \textbf{42.01 \$/h}.
+\item Objective function after optimisation: \textbf{54.30 \$/h}.
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Utility cost (\$/h)} & \textbf{Before} & \textbf{After} \\
+\midrule
+Condenser DC1 (cooling water) & 1.82 & 2.16 \\
+Reboiler DC1 & 18.23 & 19.77 \\
+Condenser DC2 (cooling water) & 1.41 & 2.04 \\
+Reboiler DC2 & 14.83 & 21.80 \\
+Condenser DC3 (LP steam generator) & −7.23 & −12.42 \\
+Reboiler DC3 & 12.02 & 19.77 \\
+Pump & 0.94 & 1.18 \\
+\textbf{Total (objective)} & \textbf{42.01} & \textbf{54.30} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ``optimised'' cost is \emph{higher} than at the start: the starting point (the column specifications in the table) does not meet the purity constraints (≥ 0.98), so the optimiser has to raise the boilup ratios of DC1 and DC2 and the reflux ratio of DC3 until all three products are pure enough. The optimum is the cheapest \emph{feasible} point, not the cheapest point overall. After optimisation: methanol 38.56 kmol/h (63.5 °C), n-butanol 35.07 kmol/h (117.1 °C), acetone 26.37 kmol/h (180.2 °C, 20 bar); the high-pressure recycle from DC3 to DC1 is 57.1 kmol/h (165.1 °C).
+
+\par\medskip\noindent\textbf{Approach in Aspen Plus}\par
+\begin{enumerate}
+\item Build the three RadFrac columns with the pressures, number of trays, reflux and boilup ratios in the table and the feed stages from the slide. DC1 receives the feed and the recycle from DC3; its distillate (low-pressure azeotrope) goes through a \textbf{Pump} to 20 bar into DC3, and its bottoms (methanol + n-butanol) go to DC2. The distillate of DC3 (high-pressure azeotrope) returns to DC1 through a \textbf{Valve}. Make the DC3 distillate (before the valve) the tear stream with an initial estimate of about 57 kmol/h, 55 mol\% acetone and 45 mol\% methanol at 20 bar and vapour fraction 0 (about 165 °C), and set the tear tolerance to 1E-6 so that the optimiser later gets clean derivatives.
+\item Utilities: \emph{Utilities – New}, choose the type (Steam, Electricity, Water). For steam use the default pressure levels and select the European $\mathrm{CO_2}$ emission factor; for electricity enter the price and emission factor. Assign them per block: pump → electricity; condensers → cooling water (or LP steam generator where the condenser temperature is high enough); reboilers → the steam level that is hot enough for the reboiler temperature.
+\end{enumerate}
+
+\begin{caution}
+\textbf{Note:} which steam level fits which reboiler depends on the reboiler temperature: LP steam cannot heat the reboiler of the 20 bar column. Check the reboiler temperatures before you assign the utilities.
+\end{caution}
+
+\begin{enumerate}
+\item Questions 1–4: read the utility cost and $\mathrm{CO_2}$ emissions per block under \emph{Results – Utilities} of each block, and in the utilities summary.
+\item Optimisation: \emph{Model Analysis Tools – Optimization}. Define the utility costs of all blocks and write the objective function directly as their sum under \emph{Objective \& Constraints}. \emph{Vary}: boilup ratio DC1, boilup ratio DC2, reflux ratio DC3, with narrow limits around the base case (check with a quick sensitivity analysis where the purities drop below 0.98); with too wide limits the optimiser converges but reports that the constraints are violated. \emph{Constraints}: three constraints, each product purity ≥ 0.98.
+\item Questions 5–6: the objective function before optimisation is the cost at the column specifications in the table; after optimisation it is reported under the Optimization results. Check that all constraints are satisfied.
+\end{enumerate}
+\end{solution}

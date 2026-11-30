@@ -1,0 +1,599 @@
+% Lesson 3 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Distillation, absorption and sensitivity analysis}
+\label{ch:L3}
+%==============================================================================
+
+\begin{objectives}
+You design a multicomponent distillation in two steps: first a shortcut design with DSTWU, then a rigorous calculation with RadFrac. You learn the two main tools to steer a simulation towards a target: the design spec and the sensitivity analysis. You assign utilities (cooling water and LP, MP or HP steam) to the condenser and the reboiler to obtain the operating cost and $\mathrm{CO_2}$ emissions of a column. You then use RadFrac as an absorber and stripper, and get an overview of how azeotropes limit ordinary distillation and which special separations (azeotropic, extractive, pressure-swing and reactive distillation, liquid–liquid extraction) Aspen Plus can model.
+\end{objectives}
+
+\section{From shortcut to rigorous}
+\label{sec:3.1}
+
+The theory of distillation (equilibrium stages, McCabe–Thiele, minimum reflux) was covered in the course Scheidingstechologie (Separation Technology): \emph{Hoofdstuk 5 – Destillatie}. In Aspen Plus we follow the same logic as in a hand calculation:
+
+\begin{enumerate}
+\item A \textbf{shortcut} calculation quickly shows what is reasonable: minimum reflux ratio, minimum number of stages, feed stage.
+\item With those values as a starting point you do a \textbf{rigorous} stage-by-stage calculation that solves the mass and energy balances and the equilibrium on every stage.
+\end{enumerate}
+
+Aspen Plus offers the following column blocks:
+
+\begin{itemize}
+\item \textbf{DSTWU} – shortcut design using the Winn–Underwood–Gilliland equations and correlations;
+\item \textbf{Distl} – Edmister shortcut distillation (rating of a column with a known number of stages);
+\item \textbf{RadFrac} – rigorous two- or three-phase calculation for distillation, absorption and stripping.
+\end{itemize}
+
+\section{Shortcut design with DSTWU}
+\label{sec:3.2}
+
+Shortcut methods are based on the relative volatility of the components. You therefore have to choose two \textbf{key components}:
+
+\begin{itemize}
+\item the \textbf{light key} (LK): the heaviest component you mainly want in the distillate;
+\item the \textbf{heavy key} (HK): the lightest component you mainly want in the bottoms.
+\end{itemize}
+
+In DSTWU you specify:
+
+\begin{itemize}
+\item the condenser and reboiler pressure;
+\item the recovery of LK and HK in the distillate (the fraction of the feed that leaves at the top);
+\item \emph{either} the number of stages \emph{or} the reflux ratio. A negative reflux ratio means a multiple of the minimum reflux: −1.3 stands for $R = 1.3\,R_{min}$.
+\end{itemize}
+
+DSTWU calculates the minimum reflux ratio $R_{min}$ (Underwood), the minimum number of stages $N_{min}$ (Winn/Fenske), the actual number of stages or the actual reflux ratio (Gilliland), the optimal feed stage and the condenser and reboiler duties. Under \emph{Calculation Options} you can generate a table of reflux ratio versus number of stages.
+
+\begin{example}{Shortcut design of a depropanizer}
+\textbf{Problem:}
+
+A refinery stream contains (lbmol/h): propane 100, i-butane 300, n-butane 500, i-pentane 400 and n-pentane 500. The feed is at 138 psia and 75 °F. The column operates at 138 psia. Propane is the light key: 99\% of it must go out the top. i-Butane is the heavy key: only 1\% of it may go out the top. The column operates at 1.3 times the minimal reflux ratio. Use DSTWU with RK-SOAVE.
+
+\tcbline
+
+\textbf{Key components:} rank the components by their normal boiling point (at 1 atm), from light to heavy:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}}
+\toprule
+\textbf{Component} & \textbf{Normal boiling point (°C)} & \textbf{Role} & \textbf{Where it goes} \\
+\midrule
+Propane & −42.1 & \textbf{Light key} (LK) & 99\% to the distillate \\
+i-Butane & −11.7 & \textbf{Heavy key} (HK) & 99\% to the bottoms (only 1\% to the distillate) \\
+n-Butane & −0.5 & Heavy non-key & Practically all to the bottoms \\
+i-Pentane & 27.8 & Heavy non-key & Practically all to the bottoms \\
+n-Pentane & 36.1 & Heavy non-key & Practically all to the bottoms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The split is made \textbf{between} two neighbours in this list. The light key is the heaviest component you want in the distillate; the heavy key is the lightest component you want in the bottoms. Components lighter than the LK (light non-keys; there are none here, propane is the lightest) end up almost completely in the distillate, components heavier than the HK (heavy non-keys) almost completely in the bottoms. Because LK and HK are adjacent, their relative volatility determines how difficult the separation is: it fixes $N_{min}$ and $R_{min}$. A depropanizer therefore takes propane over the top and leaves the butanes and pentanes in the bottoms.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components and property method RK-SOAVE.
+\item Flowsheet: feed → \textbf{DSTWU} with distillate and bottoms.
+\item DSTWU: condenser and reboiler pressure 138 psia, LK (propane) recovery 0.99, HK (i-butane) recovery 0.01, reflux ratio −1.3 as a starting value.
+\item Read $R_{min}$, $N_{min}$, the actual number of stages and the feed stage under \emph{Results}.
+\end{enumerate}
+
+\textbf{Result} (DSTWU, RK-SOAVE, $R = 1.3\,R_{min}$):
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Quantity} & \textbf{Value} \\
+\midrule
+Minimum reflux ratio $R_{min}$ & 2.866 \\
+Actual reflux ratio $R$ & 3.726 (= 1.3 × 2.866) \\
+Minimum number of stages $N_{min}$ & 12.41 \\
+Actual number of stages $N$ & 22.74, rounded up to 23 \\
+Feed stage & 11.9, i.e. stage 12 \\
+Number of actual stages above the feed & 10.9 \\
+Reboiler heat duty & 812 538 cal/s ≈ 3.40 MW \\
+Condenser heat duty & −224 530 cal/s ≈ −0.94 MW \\
+Distillate temperature & 25.6 °C \\
+Bottoms temperature & 91.1 °C \\
+Distillate to feed fraction $D/F$ & 0.057 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+DSTWU returns non-integer values: round the number of stages up and the feed stage to the nearest stage before you transfer them to RadFrac (Example 3.2).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-1}
+\caption{Flowsheet of Example 3.1 in Aspen Plus: the feed enters a DSTWU column with a condenser at the top and a reboiler at the bottom. The distillate (DIST) contains the light key propane, the bottoms (BOT) the heavy key i-butane and all heavier components.}
+\label{fig:3.1}
+\end{figure}
+
+\section{Rigorous distillation with RadFrac}
+\label{sec:3.3}
+
+RadFrac solves, for every stage, the mass balances, the equilibrium relations, the summation of mole fractions and the enthalpy balance (the MESH equations). In the block you specify:
+
+\begin{itemize}
+\item \textbf{Configuration:} number of stages, condenser and reboiler type, and \textbf{two operating specifications}, e.g. reflux ratio and distillate rate;
+\item \textbf{Streams:} the feed stage and the feed convention;
+\item \textbf{Pressure:} the top pressure and optionally the pressure drop over the column.
+\end{itemize}
+
+\textbf{Stage numbering.} Aspen Plus numbers the stages from \textbf{top to bottom}, and the condenser and the reboiler \textbf{count as stages}: the condenser is stage 1 and the reboiler is stage N. A RadFrac with 32 stages therefore has 30 stages (trays or theoretical stages) between the condenser and the reboiler. A kettle reboiler and a partial condenser are true equilibrium stages; a total condenser does not separate anything (all vapour is condensed) but still gets number 1. When a book or a problem gives ``N theoretical stages plus a condenser and a reboiler'', enter N + 2 stages in Aspen Plus. A column without condenser and reboiler (an absorber, section 3.6) starts with stage 1 on the top tray.
+
+\textbf{Feed convention.} Under \emph{Streams} you give the stage number of every feed and a convention that says how the feed enters that stage:
+
+\begin{itemize}
+\item \textbf{Above-Stage} (default): the feed enters \textbf{between} stage n − 1 and stage n. The liquid part of the feed flows down onto stage n, the vapour part rises directly to stage n − 1. This is the natural choice for a liquid or a two-phase feed.
+\item \textbf{On-Stage}: the whole feed (liquid and vapour) is put \textbf{on} stage n and is flashed together with the contents of that stage. Use it for a vapour feed that must enter a specific stage, e.g. the gas on the bottom stage of an absorber, or a feed on the reboiler stage.
+\end{itemize}
+
+\textbf{Pressure.} On the \emph{Pressure} sheet you choose how the pressure changes along the column:
+
+\begin{itemize}
+\item \textbf{Top/Bottom}: give the top stage (condenser) pressure and optionally the condenser pressure drop (or the stage 2 pressure) and the pressure drop over the rest of the column. Aspen Plus spreads the pressure linearly over the stages. Without a pressure drop the whole column is at the top pressure.
+\item \textbf{Pressure profile}: give the pressure on selected stages; Aspen Plus interpolates between them.
+\item \textbf{Section pressure drop}: give the pressure drop per stage or per section of stages.
+\item With \textbf{column internals} (tray or packing rating) Aspen Plus can calculate the pressure drop from the hydraulics and update the pressure profile.
+\end{itemize}
+
+The pressure determines the temperatures in the column, and therefore the utilities for condenser and reboiler (section 3.5).
+
+\textbf{Stage efficiency (Murphree).} By default RadFrac calculates \textbf{equilibrium stages}: the vapour and liquid that leave a stage are in equilibrium. A real tray does not reach equilibrium, because the contact time between vapour and liquid is too short. You can account for this in two ways:
+
+\begin{enumerate}
+\item \textbf{Overall efficiency:} simulate theoretical stages and convert afterwards to real trays with $N_{real} = N_{theoretical}/E_o$.
+\item \textbf{Murphree efficiency in RadFrac:} enter the real number of trays and give each tray an efficiency, so that the profiles and the separation correspond to the real column.
+\end{enumerate}
+
+The Murphree vapour efficiency compares the actual change in vapour composition over a tray with the change it would have in equilibrium:
+
+\[
+E_{MV} = \frac{y_n - y_{n+1}}{y_n^* - y_{n+1}}
+\]
+
+with $y_n$ the vapour leaving tray n, $y_{n+1}$ the vapour entering from the tray below and $y_n^*$ the vapour in equilibrium with the liquid leaving tray n. $E_{MV}$ = 1 is an equilibrium stage; typical values for distillation trays are 0.5 to 0.8.
+
+In RadFrac you enter efficiencies under \emph{Specifications – Efficiencies}: choose \emph{Murphree efficiencies} (or \emph{Vaporization efficiencies}) and specify them per stage, per section of stages or per component. The condenser and the reboiler usually keep an efficiency of 1. With an efficiency below 1, more trays (or more reflux) are needed for the same separation.
+
+After the run you find the temperature, flow rates and composition per stage under \emph{Profiles}. These profiles tell you whether the column design makes sense: a composition that barely changes over many stages points to unnecessary stages or a poorly chosen feed stage.
+
+\begin{example}{Rigorous calculation of the depropanizer}
+\textbf{Problem:}
+
+The same feed as in Example 3.1, at 138 psia, with PENG-ROB. Use a RadFrac with 32 stages, a reflux ratio of 3.7, a distillate rate of 100 lbmol/h and the feed on stage 13. What split do you obtain? Show the composition of propane on each stage in a graph.
+
+\textbf{Extra question:} the trays of the real column have a Murphree efficiency of 0.7. Give stages 2 to 31 this efficiency and keep 1 for the condenser and the reboiler. How do the propane recovery in the distillate and the reboiler duty change?
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Replace DSTWU by \textbf{RadFrac} (or put both side by side with a copy of the feed).
+\item \emph{Configuration:} 32 stages, \emph{Total} condenser, \emph{Kettle} reboiler, \emph{Reflux ratio} = 3.7 and \emph{Distillate rate} = 100 lbmol/h.
+\item \emph{Streams:} feed on stage 13 (\emph{Above-Stage}). \emph{Pressure:} 138 psia.
+\item Compare the component flow rates in distillate and bottoms with the specifications of Example 3.1 and look at the profiles.
+\item Extra question: \emph{Specifications – Efficiencies}, \emph{Murphree efficiencies}, stages 2 to 31 with efficiency 0.7. Run again and compare the split fractions and the reboiler duty with the equilibrium-stage result.
+\end{enumerate}
+
+\textbf{Result} (RadFrac, PENG-ROB):
+
+Split fractions (fraction of each component in the feed that leaves with the stream):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Distillate (DIST)} & \textbf{Bottoms (BOT)} \\
+\midrule
+Propane & 0.872 & 0.128 \\
+i-Butane & 0.036 & 0.964 \\
+n-Butane & 0.0041 & 0.996 \\
+i-Pentane & 1.3 × 10⁻⁶ & 1.000 \\
+n-Pentane & 2.1 × 10⁻⁷ & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Condenser and reboiler:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}}
+\toprule
+ & \textbf{Condenser} & \textbf{Reboiler} \\
+\midrule
+Temperature & 28.9 °C & 91.2 °C \\
+Heat duty & −923.4 kW & 3335.9 kW \\
+Product & distillate 45.36 kmol/h (= 100 lbmol/h) & bottoms 771.11 kmol/h \\
+Internal flow & reflux 167.83 kmol/h (reflux ratio 3.7) & boil-up 623.04 kmol/h (boil-up ratio 0.808) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only 87.2\% of the propane goes to the distillate, far below the 99\% of Example 3.1, and 3.6\% of the i-butane goes up with it. The distillate (100 lbmol/h) contains 87.2 lbmol/h propane, 10.8 lbmol/h i-butane and 2.0 lbmol/h n-butane, so $x_{\mathrm{C_3H_8}}$ = 0.872. Because the distillate rate equals exactly the propane flow in the feed, every mole of butane that goes over the top pushes a mole of propane into the bottoms. To reach 99\% recovery the specifications have to change: that is Exercise 3.2.
+
+Figure~\ref{fig:3.2} shows the propane profile: from 0.872 in the condenser (stage 1) to 0.007 in the reboiler (stage 32). Around the feed (stages 9 to 19) the composition barely changes: these stages do little separation work. The condenser at 28.9 °C is too cold for cooling water at 20 → 25 °C with $\Delta T_{min}$ ≈ 10 K (section 3.5).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-2}
+\caption{Mole fraction of propane in the liquid (x) and the vapour (y) on every stage of the RadFrac column of Example 3.2 (redrawn from the Aspen Plus profile). Stage 1 is the condenser (x = distillate composition), stage 32 the reboiler (x = bottoms composition); the feed enters above stage 13. The rectifying section lies between condenser and feed, the stripping section between feed and reboiler.}
+\label{fig:3.2}
+\end{figure}
+
+\textbf{Extra question} (Murphree efficiency 0.7 on stages 2 to 31), split fractions to the distillate:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Equilibrium stages} & \textbf{$E_{MV}$ = 0.7} \\
+\midrule
+Propane & 0.872 & 0.831 \\
+i-Butane & 0.036 & 0.041 \\
+n-Butane & 0.0041 & 0.0089 \\
+i-Pentane & 1.3 × 10⁻⁶ & 6.7 × 10⁻⁵ \\
+n-Pentane & 2.1 × 10⁻⁷ & 2.6 × 10⁻⁵ \\
+Condenser duty & −923.4 kW & −926.6 kW \\
+Reboiler duty & 3335.9 kW & 3331.5 kW \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With less efficient trays the separation is worse: the propane recovery drops from 0.872 to 0.831 and more butane goes over the top. The duties hardly change, because the reflux ratio and the distillate rate are fixed, and they set the vapour and liquid flows in the column. To get the original separation back with real trays you need more trays or a higher reflux ratio, and the latter costs extra reboiler duty.
+\end{example}
+
+\section{Design specs and sensitivity analysis}
+\label{sec:3.4}
+
+Often you do not know which input is needed to reach a certain result. You already used the design spec in Lesson 2 (section 2.2). Here we compare it with a second tool, the sensitivity analysis:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}}
+\toprule
+ & \textbf{Design spec} & \textbf{Sensitivity analysis} \\
+\midrule
+\textbf{What does it do?} & You tell it exactly what you want; Aspen Plus changes an input variable until the target is reached (or it gives up) & Aspen Plus varies an input variable over a range and shows the effects in a table \\
+\textbf{Result} & Only the final result is reported; the simulation uses the value found & Results are shown separately; the simulation itself does not change, Aspen Plus does not pick a value for you \\
+\textbf{Parts} & \emph{Define} (measured variable), \emph{Spec} (target and tolerance), \emph{Vary} (manipulated variable and limits) & \emph{Vary} (variable and range), \emph{Define} (measured variables), \emph{Tabulate} (what goes into the table) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}
+First run a \textbf{sensitivity analysis} to see whether your target is achievable and in which range the solution lies. Then use those limits in a \textbf{design spec}. A design spec with a target outside the reachable range will not converge. RadFrac also has its own design specs inside the block (\emph{Specifications – Design Specifications}), which are the preferred choice for columns.
+\end{tip}
+
+\textbf{Sensitivity analysis in Aspen Plus.} A sensitivity analysis answers the question ``what happens to the results if I change this input?''. Aspen Plus runs the flowsheet again for every value of the varied input and collects the results in a table. You set it up as follows:
+
+\begin{enumerate}
+\item \emph{Model Analysis Tools – Sensitivity – New} (default name S-1).
+\item \emph{Vary}: the input variable you change. Choose its type (e.g. \emph{Block-Var} for a block input, \emph{Stream-Var} or \emph{Mole-Flow} for a stream), the block or stream and the variable, e.g. MOLE-D (distillate rate) or MOLE-RR (reflux ratio) of a RadFrac. Give the range: a start and end value with a number of points or an increment. The varied variable must be an \textbf{input} of the simulation: you cannot vary a result such as a temperature that Aspen Plus calculates. You can add a second \emph{Vary} variable; Aspen Plus then calculates every combination.
+\item \emph{Define}: the results you want to follow, each with a short name, e.g. BD = mole flow of benzene in the distillate, QR = reboiler duty (\emph{Block-Var}, variable REB-DUTY).
+\item \emph{Tabulate}: the columns of the result table. A column can be a \emph{Define} variable or a Fortran expression of them, e.g. BD/BF for the benzene recovery, with BF the benzene flow in the feed. Watch the units: a \emph{Define} variable is expressed in the units set of the sensitivity analysis (e.g. kmol/h), so BD/50 with 50 in mol/h gives a value 1000 times too small. A ratio of two \emph{Define} variables such as BD/BF avoids this.
+\item Run and open \emph{Results} of the sensitivity analysis: every row is one case. Plot the table with \emph{Plot – Custom} (or \emph{Results Curves}), with the varied variable on the x-axis.
+\end{enumerate}
+
+The sensitivity analysis does not change the base case: the stream and block results you see after the run belong to the values you entered in the blocks. A case that does not converge is marked in the table; narrow the range or use more points around it.
+
+\begin{example}{BTX column: sensitivity analysis and design spec}
+\textbf{Problem:}
+
+A mixture of 50 mol/h benzene, 50 mol/h toluene and 50 mol/h p-xylene is distilled at 1 atm. The feed is a saturated liquid at 1 atm. The column operates at a reflux ratio of 2.8, and a pressure drop of 1 psi over the column is anticipated. 95\% of the benzene fed and no more than 5\% of the toluene fed is to be taken overhead. Use RadFrac with 12 theoretical stages and the feed on stage 6. Use NRTL.
+
+\begin{enumerate}
+\item First run a sensitivity analysis: vary the distillate rate from 40 to 70 mol/h and tabulate the recovery of benzene and of toluene in the distillate. In which range of distillate rates are both requirements met?
+\item Then determine the required distillate rate with a design spec.
+\end{enumerate}
+
+\textbf{Extra question:} now let the reflux ratio vary as well. Determine the distillate rate and the reflux ratio for which exactly 95\% of the benzene and exactly 5\% of the toluene go overhead.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Feed: vapour fraction 0 at 1 atm.
+\item RadFrac: 12 stages, feed on stage 6, reflux ratio 2.8, distillate rate as a starting value (e.g. 70 mol/h), pressure drop 1 psi.
+\item Question 1, sensitivity analysis: \emph{Vary} = \emph{Block-Var}, the RadFrac block, variable MOLE-D, from 40 to 70 mol/h in 31 points (steps of 1 mol/h). \emph{Define} BD and TD, the mole flows of benzene and toluene in the distillate, and BF and TF, the same flows in the feed. \emph{Tabulate} BD/BF and TD/TF. Plot both recoveries against the distillate rate and read where the benzene recovery passes 0.95 and the toluene recovery passes 0.05. Deactivate the sensitivity analysis afterwards.
+\item Question 2, design spec in RadFrac: \emph{Mole recovery} of benzene in the distillate = 0.95, by varying the distillate rate.
+\item Check whether the toluene recovery in the distillate stays below 5\%. If not: what can you change?
+\item Extra question: add a second design spec in RadFrac, \emph{Mole recovery} of toluene in the distillate = 0.05, by varying the reflux ratio. One design spec fixes one target by adjusting one variable; two targets therefore need two design specs with two varied variables (distillate rate and reflux ratio). RadFrac solves both together.
+\end{enumerate}
+
+\textbf{Result question 1} (sensitivity analysis, 31 cases from 40 to 70 mol/h, selection):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Distillate rate (mol/h)} & \textbf{Benzene recovery BD/BF} & \textbf{Toluene recovery TD/TF} \\
+\midrule
+40 & 0.779 & 0.021 \\
+45 & 0.874 & 0.026 \\
+48 & 0.926 & 0.033 \\
+49 & 0.941 & 0.038 \\
+50 & 0.954 & 0.046 \\
+51 & 0.964 & 0.056 \\
+52 & 0.972 & 0.068 \\
+55 & 0.984 & 0.115 \\
+60 & 0.992 & 0.207 \\
+65 & 0.995 & 0.302 \\
+70 & 0.997 & 0.400 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both recoveries increase with the distillate rate (Figure~\ref{fig:3.3}). The benzene recovery passes 0.95 between 49 and 50 mol/h, the toluene recovery passes 0.05 between 50 and 51 mol/h. By linear interpolation both requirements are met only for \textbf{49.7 ≤ D ≤ 50.4 mol/h}: a narrow window. Above it, more benzene is gained very slowly while toluene goes overhead quickly. The sensitivity analysis shows this whole picture but only approximates the exact distillate rate; the design spec in question 2 finds it exactly (49.60 mol/h, slightly below the interpolated 49.7 because the curve is not linear).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-3}
+\caption{Sensitivity analysis of Example 3.3: recovery of benzene and toluene in the distillate against the distillate rate (RadFrac, 12 stages, reflux ratio 2.8). The dashed lines are the targets (benzene ≥ 0.95, toluene ≤ 0.05); in the green band both are met.}
+\label{fig:3.3}
+\end{figure}
+
+\textbf{Result question 2} (RadFrac, NRTL), component flows in mol/h:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Distillate, D = 70 (initial guess)} & \textbf{Bottoms, D = 70 (initial guess)} & \textbf{Distillate, after design spec} & \textbf{Bottoms, after design spec} \\
+\midrule
+Benzene & 50 & 49.86 & 0.14 & 47.50 & 2.50 \\
+Toluene & 50 & 20.00 & 30.00 & 2.09 & 47.91 \\
+p-Xylene & 50 & 0.15 & 49.85 & 0.013 & 49.99 \\
+\textbf{Total} & 150 & 70.00 & 80.00 & \textbf{49.60} & 100.40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With the initial guess of 70 mol/h, 99.7\% of the benzene goes overhead, but also 40\% of the toluene: the distillate is too large. The design spec lowers the distillate rate to \textbf{49.60 mol/h}, which gives exactly 95\% benzene recovery in the distillate. Only 4.2\% of the toluene now goes overhead, so the second requirement (at most 5\%) is also met.
+
+A higher benzene recovery quickly costs purity: with a design spec of 0.99 instead of 0.95, the distillate rate becomes 58.05 mol/h and 17\% of the toluene (8.50 mol/h) goes overhead. With 12 stages and a reflux ratio of 2.8 the column can then no longer meet the toluene requirement; more stages or a higher reflux ratio would be needed.
+
+\textbf{Extra question} (two design specs: benzene recovery 0.95 by varying the distillate rate, toluene recovery 0.05 by varying the reflux ratio), component flows in mol/h:
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Distillate} & \textbf{Bottoms} \\
+\midrule
+Benzene & 50 & 47.50 & 2.50 \\
+Toluene & 50 & 2.50 & 47.50 \\
+p-Xylene & 50 & 0.017 & 49.98 \\
+\textbf{Total} & 150 & \textbf{50.02} & 99.98 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Aspen Plus finds a distillate rate of \textbf{50.02 mol/h} and a reflux ratio of \textbf{2.62}. Both targets are now met exactly. The reflux ratio of 2.8 in the problem was more than needed: 2.62 is the lowest reflux ratio, and therefore the lowest reboiler duty, at which this column meets both requirements.
+
+\begin{caution}
+\textbf{Warning: FEED PRESSURE IS LOWER THAN STAGE PRESSURE.} The feed is at 1 atm and so is the condenser, but with a pressure drop of 1 psi over the column the pressure increases towards the bottom. Aspen Plus spreads the 1 psi linearly over the stages, so the feed stage (stage 6) is about 0.4 psi above 1 atm. In reality a liquid cannot flow into a stage at a higher pressure. Aspen Plus warns about this but still adds the feed to the stage; here the effect on the results is small. To avoid the warning, give the feed a pressure at least equal to that of the feed stage (e.g. 1.1 atm, still with vapour fraction 0), or put a pump in front of the column.
+\end{caution}
+\end{example}
+
+\section{Utilities for condensers and reboilers}
+\label{sec:3.5}
+
+A distillation column is an energy user: the reboiler needs a \textbf{hot utility} and the condenser a \textbf{cold utility}. Which utility you can use depends on the temperatures in the column, and those depend on the column pressure. In Aspen Plus \textbf{utilities} give the amount, the cost and the $\mathrm{CO_2}$ emissions of these energy carriers (\emph{Haydary, sections 10.5 and 10.6}).
+
+\textbf{Typical utilities in a chemical plant.} Steam is produced at a few fixed pressure levels and condenses at the corresponding saturation temperature, so it delivers its heat at an almost constant temperature:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}}
+\toprule
+\textbf{Utility} & \textbf{Approximate temperature} & \textbf{Typical use in a column} \\
+\midrule
+Cooling water & 20 → 25 °C (return temperature limited) & Condenser above ≈ 35 °C \\
+Refrigerant & below ambient & Condenser below ≈ 30 °C (expensive) \\
+LP steam (low pressure, ≈ 2.3 bar) & ≈ 125 °C & Reboiler up to ≈ 115 °C \\
+MP steam (medium pressure, ≈ 9 bar) & ≈ 175 °C & Reboiler up to ≈ 165 °C \\
+HP steam (high pressure, ≈ 40 bar) & ≈ 250 °C & Reboiler up to ≈ 240 °C \\
+LP steam generator (boiler feedwater → LP steam) & ≈ 125 °C & Condenser above ≈ 135 °C: the condenser \textbf{produces} steam \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The temperatures are the default values of the Aspen Plus templates (rounded); the higher the steam pressure, the more expensive the steam.
+
+\begin{tip}
+\textbf{Rule of thumb:} a utility can only be used if it is at least $\Delta T_{min}$ ≈ 10 K hotter than the reboiler (steam) or colder than the condenser (cooling water). Always use the \textbf{cheapest} utility that still satisfies this: LP before MP before HP steam, cooling water before refrigeration.
+\end{tip}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-4}
+\caption{Temperature levels of the utilities compared with the condenser and reboiler of the BTX column of Example 3.4 (estimated temperatures; Aspen Plus gives 81.1 °C and 123.5 °C). LP steam at 125 °C is hardly hotter than the reboiler at about 123 °C, so MP steam is needed; cooling water is fine for the condenser.}
+\label{fig:3.4}
+\end{figure}
+
+\textbf{The column pressure is also a choice of utilities.} A higher pressure raises all temperatures in the column. The condenser gets warmer (cooling water instead of a refrigerant, or even steam generation), but the reboiler also gets warmer and may need a more expensive steam level. A common heuristic is to choose the lowest pressure at which the condenser can still be cooled with cooling water. In the three-column process of Lesson 4 (Exercise 4.3), the column at 20 bar needs a higher steam level than the columns at 1 bar for exactly this reason.
+
+\textbf{Utilities in Aspen Plus:}
+
+\begin{enumerate}
+\item \emph{Utilities} (navigation pane) – \emph{New}: give a name (e.g. LPS, MPS, HPS, CW, LPSGEN) and choose the type (\emph{Steam}, \emph{Water}, \emph{Electricity}, \emph{Refrigerant}, ...). For steam you can copy the default LP, MP or HP steam conditions; enter the price if it differs from the default.
+\item \emph{Carbon tracking}: select the $\mathrm{CO_2}$ emission factor (for example the European one), so that Aspen Plus also reports the $\mathrm{CO_2}$ emissions.
+\item Assign the utilities to the blocks: in RadFrac to the \textbf{condenser} and the \textbf{reboiler}, in a Heater, HeatX, pump or compressor to the block itself.
+\item Run and read per block the utility amount (e.g. kg/h of steam), cost (\$/h) and $\mathrm{CO_2}$ emissions under \emph{Results}, and the totals under \emph{Utilities – Results}.
+\end{enumerate}
+
+The steam amount follows from the duty and the heat of condensation: $\dot m_{steam} = Q_{reb}/\Delta h_{vap}$. LP steam releases about 2190 kJ/kg, MP steam about 2030 kJ/kg and HP steam about 1720 kJ/kg, so 1 MW of reboiler duty needs about 1.6 t/h of LP steam.
+
+\begin{example}{Utilities for the BTX column}
+\textbf{Problem:}
+
+Take the BTX column of Example 3.3 (1 atm, 12 stages, 95\% benzene recovery and 5\% toluene recovery). Define cooling water and LP, MP and HP steam (default conditions, European $\mathrm{CO_2}$ emission factor). Which utility can be used for the condenser and which steam level for the reboiler? What are the utility cost and the $\mathrm{CO_2}$ emissions of the column?
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Read the condenser and reboiler temperatures in the RadFrac results (\emph{Results – Summary} or the temperature profile).
+\item Estimate first: the distillate is almost pure benzene (boiling point 80 °C), the bottoms a toluene/p-xylene mixture with a bubble point of about 123 °C. With $\Delta T_{min}$ = 10 K the condenser can use cooling water, but LP steam (125 °C) is not hot enough for the reboiler: MP steam is needed.
+\item Define the utilities and assign cooling water to the condenser and MP steam to the reboiler.
+\item Run and read the steam and cooling water amounts, the cost per hour and the $\mathrm{CO_2}$ emissions. Check the steam amount by hand with $Q_{reb}/\Delta h_{vap}$.
+\end{enumerate}
+
+\textbf{Result:}
+
+The condenser is at \textbf{81.1 °C} and the reboiler at \textbf{123.5 °C}, as estimated in step 2.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Condenser} & \textbf{Reboiler} \\
+\midrule
+Temperature & 81.1 °C & 123.5 °C \\
+Utility & CW (cooling water) & MP steam \\
+Heat duty & −1.559 kW & 1.595 kW \\
+Utility usage & 268.8 kg/h & 2.821 kg/h \\
+Cost & 0.029 \$/day & 0.303 \$/day \\
+$\mathrm{CO_2}$ emissions & – & 0.379 kg/h \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Choice of utilities.} Cooling water (20 → 25 °C) is more than 55 K colder than the condenser, so it works easily. LP steam (≈ 125 °C) is only 1.5 K hotter than the reboiler, far below $\Delta T_{min}$ ≈ 10 K, so the reboiler needs MP steam (≈ 175 °C).
+\item \textbf{Hand check.} Steam: $Q_{reb}/\dot m$ = 1.5945 kW × 3600 / 2.821 kg/h = 2035 kJ/kg, the heat of condensation of MP steam. Cooling water: $\Delta T = Q/(\dot m\,c_p)$ = 1.559 × 3600 / (268.8 × 4.18) = 5.0 K, exactly the 20 → 25 °C of the utility. Because the temperature rise is limited to 5 K, the cooling water flow is almost 100 times the steam flow for nearly the same duty.
+\item \textbf{Cost.} Both duties are almost equal, but the steam costs about 10 times more than the cooling water: about 2.2 \$/GJ for MP steam against about 0.21 \$/GJ for cooling water (Aspen Plus default prices). The reboiler determines the operating cost of the column.
+\item \textbf{$\mathrm{CO_2}$.} Only the steam causes $\mathrm{CO_2}$ emissions (0.238 kg $\mathrm{CO_2}$ per kWh of reboiler duty, from the fuel burnt to make the steam); cooling water has none. Every reduction of the reboiler duty, e.g. through a lower reflux ratio (extra question of Example 3.3), saves cost and $\mathrm{CO_2}$ at the same time.
+\item The absolute numbers are small because this is a laboratory-scale column (150 mol/h feed). For an industrial feed of 150 kmol/h all duties, flows, costs and emissions are 1000 times larger.
+\end{itemize}
+\end{example}
+
+\section{Absorption and stripping with RadFrac}
+\label{sec:3.6}
+
+The theory of gas absorption and stripping was covered in the course Scheidingstechnieken (Separation Processes): \emph{Hoofdstuk 3 – Absorptie in gepakte kolommen}. In Aspen Plus an absorber is a \textbf{RadFrac} column without condenser and reboiler:
+
+\begin{itemize}
+\item \emph{Configuration:} condenser = \emph{None}, reboiler = \emph{None}. Without condenser and reboiler you need no operating specifications.
+\item \emph{Streams:} the liquid (absorbent) enters on the top stage (stage 1), the gas on the bottom stage (stage N). For a vapour feed on the bottom stage, use the \emph{On-Stage} convention (or \emph{Above-Stage} on stage N+1) so that the gas is fed to that stage and not to the liquid above it.
+\item The model is an equilibrium-stage model. A packed absorber is represented by a number of theoretical stages; the conversion from stages to packed height (HETP, or NTU × HTU) is done afterwards.
+\end{itemize}
+
+A stripper is the same column with the roles reversed: the liquid to be cleaned enters at the top and the stripping gas (air or steam) at the bottom.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-5}
+\caption{Flowsheet of the acetone absorber of Example 3.5 in Aspen Plus (redrawn): a RadFrac column without condenser and reboiler. The water (WIN) enters on stage 1 at the top, the air with acetone (AIRIN) on stage 12 at the bottom. The cleaned air (AIROUT) leaves at the top, the water with the absorbed acetone (WOUT) at the bottom.}
+\label{fig:3.5}
+\end{figure}
+
+\begin{example}{Removing acetone from air with water}
+\textbf{Problem:}
+
+An air stream contains 2 mol\% acetone. The acetone concentration must be lowered to 0.4 mol\% by absorption in water (80 °F, 14.7 psia). The gas feed is at 80 °F, 14.7 psia and 175 lbmol/h. The column has 12 stages: the air enters on stage 12 and the water on stage 1. Use WILS-2. Determine the water flow rate needed to reach the target.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: AIR (or $\mathrm{N_2}$ and $\mathrm{O_2}$), ACETONE, WATER. Property method WILS-2 (Wilson with an ideal gas phase, extended for gases).
+\item Flowsheet: \textbf{RadFrac} with gas feed at the bottom, water feed at the top, clean gas out at the top and rich water out at the bottom.
+\item RadFrac: 12 stages, condenser \emph{None}, reboiler \emph{None}, pressure 14.7 psia.
+\item Start with a guessed water flow rate (100 lbmol/h). Then add a design spec on the acetone mole fraction in the outlet gas (0.004) by varying the water flow rate. First run a sensitivity analysis to find a reasonable range.
+\end{enumerate}
+
+\textbf{Result – sensitivity analysis} (\emph{Vary}: total mole flow of WIN from 100 to 300 lbmol/h = 45.4 to 136.1 kmol/h, 101 points; \emph{Define} COUT = mole fraction of acetone in AIROUT), selection:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}}
+\toprule
+\textbf{Water flow WIN (kmol/h)} & \textbf{Water flow WIN (lbmol/h)} & \textbf{Acetone in AIROUT (mole fraction)} \\
+\midrule
+45.4 & 100 & 0.00689 \\
+54.4 & 120 & 0.00592 \\
+63.5 & 140 & 0.00518 \\
+72.6 & 160 & 0.00458 \\
+81.6 & 180 & 0.00409 \\
+83.5 & 184 & 0.00400 \\
+90.7 & 200 & 0.00368 \\
+108.9 & 240 & 0.00303 \\
+136.1 & 300 & 0.00226 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The acetone fraction in the cleaned air drops steadily with the water flow rate (Figure~\ref{fig:3.6}), and passes the target of 0.004 at about 83.5 kmol/h (184 lbmol/h). The curve flattens at higher flows: every extra kmol of water removes less acetone. One case (case 24, 66.2 kmol/h) has the status \emph{Errors} and gives a meaningless result (3 × 10⁻⁷): the column did not converge for that case. Such a point is left out of the plot; a single failed case between two good neighbours is a convergence problem, not a physical effect.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-3-6}
+\caption{Sensitivity analysis of Example 3.5: acetone mole fraction in the cleaned air (AIROUT) against the water flow rate. The dashed orange line is the target of 0.004; the circle marks the result of the design spec (82.82 kmol/h, 0.00403).}
+\label{fig:3.6}
+\end{figure}
+
+\textbf{Result – design spec} (\emph{Vary}: WIN between 150 and 250 lbmol/h; \emph{Spec}: COUT = 0.004):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Variable} & \textbf{Initial value} & \textbf{Final value} \\
+\midrule
+Water flow WIN & 69.16 kmol/h & \textbf{82.82 kmol/h} (≈ 183 lbmol/h) \\
+COUT & 0.00478 & 0.00403 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The design spec stops at 82.82 kmol/h with COUT = 0.00403: this lies within the tolerance of the spec, but not exactly on 0.004. The sensitivity analysis shows that exactly 0.004 needs about 83.5 kmol/h. A smaller tolerance (e.g. 0.00001) brings the design spec closer to that value. A water flow of about 183 lbmol/h is roughly the same as the gas flow of 175 lbmol/h.
+\end{example}
+
+\section{Azeotropes and special separations}
+\label{sec:3.7}
+
+In Lesson 1 you saw that ethanol and water form an azeotrope. At the azeotropic composition the vapour and liquid have the same composition, so ordinary distillation cannot go beyond it: in RadFrac the top composition approaches the azeotrope but never exceeds it, however many stages or however much reflux you add. The options below are given as an overview; all of them can be simulated in Aspen Plus.
+
+\begin{itemize}
+\item \textbf{Azeotropic distillation:} an entrainer forms a new (heterogeneous) azeotrope that splits into two liquid phases in a decanter. RadFrac can calculate three phases (\emph{Valid phases} = \emph{Vapor-Liquid-Liquid}).
+\item \textbf{Extractive distillation:} a heavy solvent is added that changes the relative volatility.
+\item \textbf{Pressure-swing distillation:} two columns at different pressures, using the fact that the azeotropic composition depends on pressure. (You will meet this in the three-column process of Exercise 4.3.)
+\item \textbf{Reactive distillation:} a reaction takes place on the column stages; in RadFrac you link a reaction set to a range of stages.
+\item \textbf{Liquid–liquid extraction} (see \emph{Hoofdstuk 6 – Uitloging en extractie}): \textbf{Decanter} is a single equilibrium stage with two liquid phases; \textbf{Extract} is a rigorous counter-current extraction column. The property method must predict liquid–liquid equilibrium: NRTL or UNIQUAC with parameters fitted to LLE data (e.g. \emph{NRTL} with \emph{LLE-ASPEN} parameters).
+\end{itemize}
+
+\begin{summary}
+\begin{itemize}
+\item Work in two steps: DSTWU for a first design, RadFrac for the rigorous calculation.
+\item DSTWU: choose LK and HK and their recovery; you obtain $R_{min}$, $N_{min}$, the number of stages and the feed stage.
+\item RadFrac: stages numbered from top to bottom, with the condenser as stage 1 and the reboiler as stage N; feed Above-Stage (between n − 1 and n) or On-Stage; two operating specifications; check the profiles.
+\item RadFrac calculates equilibrium stages; real trays are accounted for with an overall efficiency afterwards or with a Murphree efficiency per stage (typically 0.5–0.8) in RadFrac.
+\item Design spec = impose a target and let one variable be adjusted; sensitivity analysis = vary a variable over a range and tabulate the results.
+\item Utilities: the reboiler needs steam that is at least about 10 K hotter than the bottoms (LP, MP or HP steam), the condenser cooling water (or a refrigerant below about 30 °C). The column pressure determines which utilities are possible.
+\item An absorber or stripper is a RadFrac without condenser and reboiler; liquid in at the top, gas in at the bottom.
+\item Ordinary distillation cannot cross an azeotrope; azeotropic, extractive and pressure-swing distillation can.
+\item Liquid–liquid extraction: Decanter (one stage) or Extract (column); use a property method with LLE parameters.
+\end{itemize}
+\end{summary}
+
+%------------------------------------------------------------------------------
+\section{Exercises and solutions}
+\label{sec:3-exercises}
+\begingroup\solutionfigures
+\input{Solutions_L3}
+\endgroup

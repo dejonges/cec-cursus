@@ -1,0 +1,501 @@
+% Lesson 1 – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Introduction to process simulation and physical properties}
+\label{ch:L1}
+%==============================================================================
+
+\begin{objectives}
+You learn what a process simulator does, how Aspen Plus solves a flowsheet with the sequential modular approach and how to choose a suitable property method. With the property analysis tools you explore pure components and mixtures: Txy and xy diagrams, ternary diagrams and azeotropes. You build your first flowsheets: a small network of simple blocks (mixer, splitter, heater, valve, flash) with the temperature and pressure of every stream shown on the flowsheet, and then a closer look at the flash block with the separation of a reactor outlet.
+\end{objectives}
+
+\section{What is process simulation?}
+\label{sec:1.1}
+
+Aspen Plus is a \emph{computer-aided process engineering tool}. It contains mathematical models for the most common pieces of process equipment: heat exchangers, pumps, compressors, distillation columns, strippers, reactors, ... For every unit the program combines three sources of information:
+
+\begin{itemize}
+\item \textbf{known input parameters} supplied by the engineer, such as flow rates, temperatures, pressures and compositions;
+\item \textbf{mathematical models} of the unit (mass and energy balances, equilibrium relations, kinetics);
+\item \textbf{physical property databases} and \textbf{equations of state} to calculate those properties at any temperature, pressure and composition.
+\end{itemize}
+
+The result is the unknown information: outlet streams, conversions, efficiencies, heat duties, ...
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-1}
+\caption{How a process simulator works: the engineer supplies the input and selects the unit models, databases and property methods; Aspen Plus calculates the unknown output.}
+\label{fig:1.1}
+\end{figure}
+
+\begin{tip}
+The models and the input are \textbf{selected and controlled by the engineer}. Aspen Plus calculates quickly, but it does not decide whether the model makes sense. Two acronyms to remember: \textbf{GIGO} (\emph{garbage in, garbage out}) and \textbf{PEBKAC} (\emph{problem exists between keyboard and chair}).
+\end{tip}
+
+\section{Sequential modular flowsheeting}
+\label{sec:1.2}
+
+Aspen Plus is built as a collection of \textbf{modules} or blocks. Each module represents a unit operation and contains:
+
+\begin{itemize}
+\item a mathematical model of the unit;
+\item a computer algorithm that solves that model.
+\end{itemize}
+
+A module calculates in one direction: from the inlet streams and the block specifications it calculates the outlet streams. Aspen Plus therefore solves a flowsheet block by block, following the direction of the streams. This is called \textbf{sequential modular} flowsheeting.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-2}
+\caption{A module calculates in one direction: from the inlet streams and block specifications to the outlet streams and block results, which become the input of the next block.}
+\label{fig:1.2}
+\end{figure}
+
+As long as all streams flow forward, this is straightforward. As soon as a stream is sent back (a \textbf{recycle}), Aspen Plus does not know the composition of that stream at the moment it is needed. The program then has to guess and iterate until the guessed and the calculated stream match. We cover this in Lesson 4.
+
+\section{Working in Aspen Plus}
+\label{sec:1.3}
+
+\begin{procedure}{Starting a new Aspen Plus simulation}
+\begin{enumerate}
+\item Start \textbf{Aspen Plus V14}.
+\item Select \textbf{New} to create a new simulation, or \textbf{Open} to continue with an existing simulation.
+\item \textbf{Save your simulation frequently.}
+\item When saving, choose the \textbf{.bkp} file type (\emph{Aspen Plus Backup}). A .bkp file can be read by different versions of Aspen Plus.
+\end{enumerate}
+\end{procedure}
+
+\begin{procedure}{Step-by-step – setting up a simulation}
+\begin{enumerate}
+\item \textbf{Properties environment:} add the components (\emph{Components – Specifications}) and choose a property method (\emph{Methods – Specifications}). Let Aspen Plus retrieve the missing parameters.
+\item \textbf{Simulation environment:} draw the flowsheet. Place the blocks from the \emph{Model Palette} and connect them with material streams.
+\item \textbf{Specify the streams:} for every feed stream give two state variables (e.g. T and P) plus the flow rate and composition.
+\item \textbf{Specify the blocks:} enter the required specifications for every block. A block with missing input is marked in red.
+\item \textbf{Run} the simulation and check the \emph{Control Panel} for errors and warnings.
+\item \textbf{Check the results:} look at \emph{Stream Results} and \emph{Block Results} and verify that the mass and energy balances close.
+\end{enumerate}
+\end{procedure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-3}
+\caption{Start screen of Aspen Plus V14. The navigation pane at the bottom left switches between the two environments: (1) the Properties environment, where you define the components, the property method and the property analyses, and (2) the Simulation environment, where you build the flowsheet, specify streams and blocks, run the simulation and read the results.}
+\label{fig:1.3}
+\end{figure}
+
+\section{Physical properties and property methods}
+\label{sec:1.4}
+
+A \textbf{property method} is a set of models that Aspen Plus uses to calculate thermodynamic properties (phase equilibrium, enthalpy, density, ...), kinetic and transport properties. Choosing the property method is the most important decision in a simulation: a wrong choice gives results that look correct but are not.
+
+We distinguish two large families:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}}
+\toprule
+\textbf{Family} & \textbf{When to use?} & \textbf{Examples in Aspen Plus} \\
+\midrule
+\textbf{Activity coefficient models} & Subcritical, non-ideal liquid mixtures (polar components) at pressures below 10 atm & NRTL (\emph{Non-Random Two-Liquid}), UNIQUAC (\emph{UNIversal QUAsi-Chemical}), UNIFAC (\emph{UNIversal Functional Activity Coefficient}), WILSON \\
+\textbf{Equations of state (EOS)} & Non-polar or weakly polar components (hydrocarbons, light gases), also in the critical region and at high pressure & PENG-ROB (Peng–Robinson), RK-SOAVE (Redlich–Kwong–Soave) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Some methods combine both: an equation of state with mixing rules based on an activity coefficient model.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.51\linewidth}}
+\toprule
+\textbf{Property method} & \textbf{Equation of state} & \textbf{Except for} \\
+\midrule
+PENG-ROB & Peng–Robinson & Liquid molar volume \\
+RKSWS & Redlich–Kwong & UNIFAC for the excess Helmholtz free energy \\
+PRWS & Peng–Robinson & Wong–Sandler mixing rules \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-4}
+\caption{Property method selection tree used by Aspen Plus method assistant.}
+\label{fig:1.4}
+\end{figure}
+
+\begin{tip}
+Use the \textbf{Methods Assistant} in the Properties environment as a first aid, but always check whether binary interaction parameters are available for your component pairs (\emph{Methods – Parameters – Binary Interaction}). Missing parameters are set to zero by default, which means an ideal mixture.
+\end{tip}
+
+\subsection{Dissolved gases: Henry components}
+
+An activity coefficient model (NRTL, UNIQUAC, WILSON, UNIFAC) calculates the liquid phase with the activity coefficient $\gamma_i$ and the \textbf{vapour pressure of the pure liquid} as reference. For light gases such as $\mathrm{H_2}$, $\mathrm{N_2}$, $\mathrm{O_2}$, $\mathrm{CO}$, $\mathrm{CO_2}$ and $\mathrm{CH_4}$ this reference does not exist at normal process conditions: they are above their critical temperature and cannot exist as a pure liquid. Their small solubility in the liquid is then described with \textbf{Henry's law}:
+
+\[
+p_i = y_i\,p = H_{i}\,x_i
+\]
+
+with $H_i$ the Henry constant of gas $i$ in the solvent (a function of temperature). Aspen Plus only uses Henry's law for the components that you declare as \textbf{Henry components}.
+
+\begin{procedure}{When do you need Henry components?}
+\begin{itemize}
+\item \textbf{Yes:} you use an \textbf{activity coefficient model} and the mixture contains light or supercritical gases ($\mathrm{H_2}$, $\mathrm{N_2}$, $\mathrm{O_2}$, $\mathrm{CO}$, $\mathrm{CO_2}$, $\mathrm{CH_4}$, $\mathrm{H_2S}$, ...) together with a liquid phase in which they can dissolve. Typical cases: a reactor effluent with hydrogen that is cooled and condensed, absorption of a gas in water.
+\item \textbf{No:} you use an \textbf{equation of state} (PENG-ROB, RK-SOAVE). An equation of state describes every component in both phases in the same way and needs no Henry components.
+\item \textbf{Never} declare the \textbf{solvent} (water, methanol, a hydrocarbon liquid) or any condensable component as a Henry component. Only the dissolved gases go in the Henry set.
+\end{itemize}
+\end{procedure}
+
+\begin{procedure}{Step-by-step – defining Henry components}
+\begin{enumerate}
+\item \emph{Components – Henry Comps}: click \textbf{New} and accept the name (e.g. HC-1). Move the dissolved gases (e.g. HYDROGEN) from \emph{Available components} to \emph{Selected components}.
+\item \emph{Methods – Specifications – Global}: select the activity coefficient method (e.g. UNIQUAC) and choose HC-1 in the field \textbf{Henry components}. Without this step the Henry set is not used.
+\item \emph{Methods – Parameters – Binary Interaction – HENRY-1}: check that Henry constants are available for the gas in the main solvents (e.g. hydrogen in water). Aspen Plus retrieves them from its databanks.
+\item Also check the binary parameters of the activity coefficient model itself (e.g. \emph{UNIQ-1}) and let Aspen Plus estimate the missing ones with UNIFAC.
+\end{enumerate}
+\end{procedure}
+
+\section{Property analysis: exploring components and mixtures}
+\label{sec:1.5}
+
+Before you build a flowsheet, you should know your components and how they behave together. For a serious simulation the final choice of property method is only made after a \textbf{pure component analysis}, a \textbf{binary analysis} and, for three or more components, a \textbf{ternary analysis}. In Aspen Plus these tools are in the Properties environment under \emph{Home – Analysis}.
+
+\subsection{Pure component properties}
+
+\begin{itemize}
+\item \emph{Components – Specifications – Review} retrieves the databank parameters of every component: molar mass (MW), normal boiling point (TB), critical temperature and pressure (TC, PC), enthalpy of formation of the ideal gas at 25 °C (DHFORM), ... Check here whether parameters are missing; missing ones can be estimated (\emph{Estimation}) from the molecular structure.
+\item \emph{Analysis – Pure} calculates a property as a function of temperature: vapour pressure (PL), heat of vaporisation (DHVL), heat capacity (CP), density (RHO), viscosity (MU), thermal conductivity (K), ... Aspen Plus plots the result immediately.
+\end{itemize}
+
+Comparing the vapour pressure curves already tells you which components are light and which are heavy, and whether a separation by distillation is easy or hard.
+
+\subsection{Binary analysis: Txy, Pxy and xy diagrams}
+
+For a binary vapour–liquid system the Gibbs phase rule gives $F = N - p + 2 = 2 - 2 + 2 = 2$ degrees of freedom: once the pressure and temperature are fixed, the compositions of both phases are fixed as well. This is shown in two classic diagrams:
+
+\begin{itemize}
+\item \textbf{Txy} (isobaric): bubble point and dew point temperature as a function of composition at constant pressure;
+\item \textbf{Pxy} (isothermal): bubble and dew point pressure at constant temperature.
+\end{itemize}
+
+The \textbf{xy diagram} plots the vapour composition $y_1$ against the liquid composition $x_1$; in Aspen Plus you make it from the Txy results with \emph{Plot – y-x}. The further the curve lies from the diagonal, the easier the separation. The \textbf{relative volatility} expresses the same:
+
+\begin{equation*}
+\alpha_{12} = \frac{y_1/x_1}{y_2/x_2} = \frac{K_1}{K_2} \tag{1.2}
+\end{equation*}
+
+In Aspen Plus: \emph{Analysis – Binary}, choose \emph{Txy} or \emph{Pxy}, the two components, the pressure (or temperature) and the property method. With \emph{Gibbs energy of mixing} you can check whether two liquid phases can form.
+
+\begin{tip}
+The main purpose of a binary analysis is to \textbf{test the property method against experimental data}. Aspen Plus has the NIST ThermoData Engine built in (\emph{Home – NIST}): retrieve the experimental Txy data of the binary pair and plot them together with the model. Choose the model that describes the data best, especially near an azeotrope or a two-liquid region.
+\end{tip}
+
+\subsection{Azeotropes}
+
+At an \textbf{azeotrope} the vapour and the liquid have the same composition ($y_i = x_i$, so $\alpha_{12} = 1$): the bubble and dew point curves touch, and the xy curve crosses the diagonal. Ordinary distillation cannot go beyond an azeotrope.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
+\toprule
+\textbf{Type} & \textbf{What you see} & \textbf{Example (1 atm)} \\
+\midrule
+\textbf{Minimum-boiling} (positive deviation from Raoult's law) & Minimum in the Txy diagram; the azeotrope is the lightest ``component'' & Ethanol–water, about 89 mol\% ethanol, 78.2 °C \\
+\textbf{Maximum-boiling} (negative deviation) & Maximum in the Txy diagram; the azeotrope is the heaviest ``component'' & Acetone–chloroform \\
+\textbf{Heterogeneous} & The liquid splits into two phases; flat part in the Txy diagram & Ethyl acetate–water \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{caution}
+Whether an azeotrope appears in Aspen Plus depends on the property method and its parameters. IDEAL never predicts an azeotrope. A badly chosen model can also predict an azeotrope that does not exist, as Example 1.1 shows for water–acetic acid. Always check against data.
+\end{caution}
+
+\begin{example}{Choosing a property method with a binary analysis}
+For the simulation of an ethyl acetate process (esterification of ethanol with acetic acid; components ethyl acetate, ethanol, acetic acid and water), calculate isobaric T–xy equilibrium data at 101.325 kPa for the binary systems \textbf{ethyl acetate–ethanol}, \textbf{ethanol–acetic acid} and \textbf{water–acetic acid}. Compare the results of NRTL and NRTL-HOC with experimental data from the NIST database and choose a property method.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Properties environment: components ETHYL-ACETATE, ETHANOL, ACETIC-ACID, WATER. Under \emph{Methods – Specifications} select NRTL-HOC; add NRTL as a second method.
+\item \emph{Analysis – Binary}: analysis type \emph{Txy}, components ethyl acetate and ethanol, pressure 101.325 kPa, property method NRTL-HOC. Run the analysis: the Txy diagram appears.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-5}
+\caption{Txy diagram of ethyl acetate–ethanol at 1.0132 bar calculated in Aspen Plus. The bubble point curve (x) and the dew point curve (y) touch at the minimum-boiling azeotrope: about 0.55 ethyl acetate and 71.8 °C.}
+\label{fig:1.5}
+\end{figure}
+\item Under \emph{Results} you find the complete table (T, x, y, K-values, activity coefficients). With the \emph{Plot} toolbar you make other graphs: y–x, $K_i = f(x_i)$, $\gamma_i = f(x_i)$.
+\item Repeat the analysis with NRTL by changing only the property method on the input page. NRTL treats the vapour as an ideal gas; NRTL-HOC describes the vapour with the Hayden–O'Connell equation, which accounts for the dimerisation of acetic acid.
+\item \emph{Home – NIST} (ThermoData Engine): select the binary pair and an isobaric VLE data set measured at 101.325 kPa (e.g. Binary VLE 60). Compare model and data in one graph with \emph{Merge Plot} (or export both to Excel).
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-6}
+\caption{The same Txy diagram of ethyl acetate–ethanol at 101.325 kPa, now compared with experimental VLE data from the NIST ThermoData Engine (markers). The model follows the measured bubble and dew points closely, which confirms the choice of property method.}
+\label{fig:1.6}
+\end{figure}
+\item Repeat steps 2–5 for ethanol–acetic acid and water–acetic acid.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Result}:
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\toprule
+\textbf{Binary system} & \textbf{NRTL vs NRTL-HOC} & \textbf{Comparison with NIST data} & \textbf{Azeotrope at 101.325 kPa} \\
+\midrule
+Ethyl acetate–ethanol & Almost identical & Both models agree very well with the data (Li et al.) & Yes: minimum-boiling, about 72 °C, 0.55 ethyl acetate / 0.45 ethanol \\
+Ethanol–acetic acid & Visible difference, because NRTL ignores the association in the vapour & NRTL-HOC describes the data (Amezaga et al.) better, although it also deviates, mainly in the T–x curve & No \\
+Water–acetic acid & Largest difference: the vapour-phase association matters most here & NRTL deviates strongly from the data; NRTL-HOC describes them well & NRTL predicts a minimum-boiling azeotrope at about 98 °C and $x_{water}$ ≈ 0.85 that \textbf{does not exist}; NRTL-HOC correctly shows none \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-7}
+\caption{Txy diagram of water–acetic acid at 101.325 kPa calculated in Aspen Plus with NRTL-HOC (blue x, green y) and NRTL (pink x, purple y), compared with experimental VLE data from the NIST ThermoData Engine (turquoise markers). NRTL-HOC follows the data; NRTL predicts a minimum-boiling azeotrope at about 0.85 water that does not exist.}
+\label{fig:1.7}
+\end{figure}
+
+\textbf{Conclusion:} NRTL-HOC is an appropriate property method for the ethyl acetate process. The water–acetic acid case is an important warning: NRTL is often used for this separation, yet it predicts a non-existent azeotrope. A model is only trustworthy after comparison with data.
+\end{example}
+
+\subsection{Ternary diagrams and azeotrope search}
+
+For three components Aspen Plus offers \textbf{Aspen Distillation Synthesis} (\emph{Analysis – Ternary Diag – Use Distillation Synthesis ternary maps}). For a chosen property method, pressure and three components it:
+
+\begin{itemize}
+\item finds \textbf{all azeotropes}, binary and ternary, homogeneous and heterogeneous, and classifies them as \emph{stable node}, \emph{unstable node} or \emph{saddle};
+\item draws \textbf{residue curves}: the path of the liquid composition during a simple batch distillation, from the lightest point (unstable node) to the heaviest (stable node);
+\item draws \textbf{distillation boundaries}, which split the triangle into \textbf{distillation regions}. A column cannot cross a boundary, so the region of the feed decides which products are possible;
+\item draws the \textbf{liquid–liquid envelope} with tie lines when two liquid phases form.
+\end{itemize}
+
+For mixtures with more than three components, \emph{Home – Azeotrope Search} lists all azeotropes at a given pressure.
+
+\begin{procedure}{Step-by-step – property analysis in Aspen Plus}
+\begin{enumerate}
+\item \textbf{Components:} enter the components and check the retrieved parameters under \emph{Review}.
+\item \textbf{Pure:} plot the vapour pressure (and other properties you need) against temperature.
+\item \textbf{Binary:} make the Txy (or Pxy) diagram of every important pair with the candidate property methods; make the xy diagram.
+\item \textbf{Data:} retrieve experimental data with NIST and compare. Choose the property method.
+\item \textbf{Azeotropes:} look for azeotropes in the Txy/xy diagrams; for three components make the ternary map with residue curves and distillation boundaries.
+\end{enumerate}
+\end{procedure}
+
+\begin{example}{The ethyl acetate–ethanol–water system (\emph{Haydary, Examples 2.8 and 2.10})}
+Continue with the ethyl acetate process of Example 1.1 and explore the system at 101.325 kPa with NRTL-HOC:
+
+\begin{enumerate}
+\item Plot the heat of vaporisation of all four components between 20 and 150 °C.
+\item Make the ternary map of ethyl acetate–ethanol–water. Find all azeotropes and draw the residue curves and distillation boundaries.
+\end{enumerate}
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components ETHYL-ACETATE, ETHANOL, ACETIC-ACID, WATER; property method NRTL-HOC (acetic acid associates in the vapour phase).
+\item \emph{Analysis – Pure}: property DHVL, 20 to 150 °C, all components.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-8}
+\caption{Heat of vaporisation (DHVL) of water, ethanol, ethyl acetate and acetic acid between 20 and 150 °C, calculated in Aspen Plus with NRTL-HOC (Example 1.2). The heat of vaporisation decreases with temperature for every component. Acetic acid has by far the lowest value, because it partly dimerises in the vapour phase.}
+\label{fig:1.8}
+\end{figure}
+\item \emph{Analysis – Ternary Diag – Distillation Synthesis}: ethyl acetate, ethanol, water at 101.325 kPa; open the \emph{Azeotropes} and \emph{Singular points} reports and the ternary plot.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-9}
+\caption{Ternary map of ethyl acetate–ethanol–water at 101.325 kPa calculated with Aspen Distillation Synthesis (NRTL-HOC, Example 1.2). The red markers are the four azeotropes: ternary at 70.21 °C, ethyl acetate–water (heterogeneous) at 71.39 °C, ethyl acetate–ethanol at 71.53 °C and ethanol–water at 78.12 °C. The green lines with arrows are the distillation boundaries, running from the ternary azeotrope (unstable node) to the binary azeotropes and splitting the triangle into distillation regions. The blue area is the two-liquid region with its tie lines.}
+\label{fig:1.9}
+\end{figure}
+\end{enumerate}
+
+\tcbline
+
+\textbf{Result}
+
+\begin{center}
+\small
+\begin{tabular}{llllll}
+\toprule
+\textbf{T (°C)} & \textbf{Classification} & \textbf{Type} & \textbf{x  ethyl acetate} & \textbf{x  ethanol} & \textbf{x  water} \\
+\midrule
+70.21 & Unstable node & Homogeneous, ternary & 0.5403 & 0.1658 & 0.2939 \\
+71.39 & Saddle & Heterogeneous, binary & 0.6731 & 0 & 0.3269 \\
+71.53 & Saddle & Homogeneous, binary & 0.5524 & 0.4476 & 0 \\
+78.12 & Saddle & Homogeneous, binary & 0 & 0.8952 & 0.1048 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pure components are the stable nodes: ethyl acetate 77.20 °C, ethanol 78.31 °C and water 100.02 °C. The ternary azeotrope is the lowest-boiling point, so every residue curve starts there. The ternary map shows the distillation boundaries and a large two-liquid region near the ethyl acetate–water edge.
+
+\textbf{What this means for the process:} a feed in the region of the ternary azeotrope gives the ternary azeotrope (or its mixture with the ethyl acetate–ethanol azeotrope) as distillate and ethanol–water as bottom product. Adding water to the distillate brings the mixture into the two-liquid region, so it splits in a decanter into a water phase and an ester phase. Distilling the ester phase gives nearly pure ethyl acetate as bottom product; the distillate, close to the ternary azeotrope, is recycled to the decanter.
+\end{example}
+
+\section{Building a flowsheet with simple blocks}
+\label{sec:1.6}
+
+Most flowsheets contain, next to the large units, many small blocks that only mix, split, heat, cool or expand streams. They need few specifications and are ideal to learn how a flowsheet is built and read. All of them are in the Model Palette under \emph{Mixers/Splitters} and \emph{Exchangers} (Heater) or \emph{Pressure Changers} (Valve).
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}}
+\toprule
+\textbf{Block} & \textbf{What it does} & \textbf{Required specifications} \\
+\midrule
+\textbf{Mixer} & Combines two or more streams into one & None. Optional outlet pressure; by default the outlet takes the \textbf{lowest inlet pressure} (a value ≤ 0 is a pressure drop) \\
+\textbf{FSplit} & Divides one stream into two or more streams of the \textbf{same composition, T and P} & Split fraction (or flow) of all outlets except one; the last outlet gets the rest \\
+\textbf{Heater} & Heats or cools a stream (one side of a heat exchanger) & Two of: temperature, pressure, vapour fraction, heat duty \\
+\textbf{Valve} & Adiabatic pressure drop; the stream may partly evaporate & Outlet pressure (or pressure drop) \\
+\textbf{Flash2} & Splits a stream into vapour and liquid at equilibrium & Two of: temperature, pressure, vapour fraction, heat duty (more in section 1.7) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Good practice when drawing a flowsheet}
+
+\begin{itemize}
+\item \textbf{Name every stream and block} with a meaningful name (right-click – \emph{Rename}): FEED, HOT, S1, VAPOUR, ... instead of 1, 2, 3 and B1, B2. The results tables become much easier to read.
+\item When you connect a stream to a block, Aspen Plus shows its ports as arrows: \textbf{red arrows are required} ports, \textbf{blue arrows are optional}. Connect every red port: an unconnected required port is a missing stream and the block stays red.
+\item Only \textbf{feed streams} need input. All other streams are calculated by the blocks.
+\item A negative pressure in a block (e.g. a Heater) means a pressure drop; 0 means no pressure drop.
+\end{itemize}
+
+\subsection{Showing temperature and pressure on the flowsheet}
+
+After a run you can show the main stream results directly on the flowsheet:
+
+\begin{enumerate}
+\item \emph{Modify} tab – \emph{Stream Results} group: tick \textbf{Temperature} and \textbf{Pressure} (and, if useful, \textbf{Vapor Fraction} or \textbf{Mass Flow Rate}). Every stream now carries a small label with these values, in the units of the unit set chosen under \emph{Setup – Specifications – Global} (e.g. METCBAR for °C and bar). Under \emph{File – Options} you can change the flowsheet settings, for example the number of decimals shown for temperature and pressure.
+\item For a complete overview: \emph{Results Summary – Streams} shows a table with all streams. The \textbf{Stream Table} button pastes this table onto the flowsheet, so the flowsheet and its results can be printed or copied as one figure.
+\end{enumerate}
+
+Reading T and P along the streams is the fastest check of a flowsheet: a temperature that jumps the wrong way or a pressure that rises after a valve points to a wrong specification.
+
+\begin{example}{A small water network}
+\textbf{Problem:}
+
+A cold water stream (COLD: 1000 kg/h, 20 °C, 3 bar) is mixed with a hot water stream (HOT: 500 kg/h, 80 °C, 3 bar). The mixture is heated to 120 °C at 3 bar and then expanded over a valve to atmospheric pressure (1.01325 bar). The steam that is formed is separated in an adiabatic flash drum; the liquid is split 40/60 over two users. Build the flowsheet, show the temperature and pressure of every stream and determine the heater duty and the steam flow.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Component WATER; property method \textbf{STEAMNBS} (steam tables, the best choice for pure water).
+\item Draw the flowsheet: Mixer MIX, Heater HEAT, Valve VALVE, Flash2 FLASH and FSplit SPLIT. Name the streams as in Figure~\ref{fig:1.10}.
+\item Feed streams COLD and HOT: temperature, pressure and mass flow.
+\item Blocks:
+\begin{itemize}
+\item MIX: no input (outlet at the lowest inlet pressure, 3 bar);
+\item HEAT: temperature 120 °C, pressure 0 (no pressure drop);
+\item VALVE: outlet pressure 1 atm;
+\item FLASH: pressure 0 (same as the inlet) and duty 0 (adiabatic);
+\item SPLIT: split fraction 0.4 for USER1 (USER2 gets the rest).
+\end{itemize}
+\item Run, tick Temperature and Pressure under \emph{Modify – Stream Results} and check the values along the flowsheet.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Afbeeldingen/figure-1-10}
+\caption{Flowsheet of Example 1.3 with the temperature and pressure of every stream: two water streams are mixed, heated to 120 °C, expanded to atmospheric pressure, flashed and split over two users.}
+\label{fig:1.10}
+\end{figure}
+
+\textbf{Hand check} (steam tables; the Aspen Plus values should be very close):
+
+\begin{itemize}
+\item MIX: both streams are liquid water with nearly the same heat capacity, so $T_{S1} \approx (1000 \cdot 20 + 500 \cdot 80)/1500 = 40$ °C, at 3 bar.
+\item HEAT: at 3 bar water boils at 133.5 °C, so S2 is still liquid at 120 °C. $Q = \dot m\,(h_{120} - h_{40}) = (1500/3600)(503.8 - 167.8) \approx 140$ kW.
+\item VALVE: the enthalpy stays the same (503.8 kJ/kg). At 1.01325 bar water boils at 100 °C, so part of it evaporates and the stream cools to 100 °C. Vapour fraction: $(503.8 - 419.1)/2256.5 \approx 0.038$.
+\item FLASH: STEAM ≈ 56 kg/h and WATER ≈ 1444 kg/h, both at 100 °C and 1.01 bar.
+\item SPLIT: USER1 ≈ 578 kg/h and USER2 ≈ 866 kg/h, at the same T and P as WATER.
+\end{itemize}
+
+Note that the temperature drops over the valve, and that the flash drum only separates the vapour that the valve has formed: with duty 0 and no pressure change, its outlet temperature equals its inlet temperature.
+\end{example}
+
+\section{Flash calculations}
+\label{sec:1.7}
+
+In Example 1.3 a Flash2 block separated the steam formed over the valve. In this section we look at the flash blocks in more detail. A flash is the simplest separation: a feed is brought to equilibrium at a given temperature and pressure and splits into a vapour and a liquid phase. Aspen Plus has three blocks for this:
+
+\begin{itemize}
+\item \textbf{Flash2} – rigorous vapour–liquid (or vapour–liquid–liquid) split with two outlet streams;
+\item \textbf{Flash3} – rigorous vapour–liquid–liquid split with three outlet streams;
+\item \textbf{Decanter} – separation of two liquid phases.
+\end{itemize}
+
+A Flash2 block needs \textbf{two specifications} out of: temperature, pressure, vapour fraction and heat duty. An adiabatic flash after a pressure drop, for example, is specified with the pressure and duty = 0. From the mole fractions in the vapour ($y_i$) and the liquid ($x_i$) follows the equilibrium ratio or K-value:
+
+\begin{equation*}
+K_i = \frac{y_i}{x_i} \tag{1.1}
+\end{equation*}
+
+\begin{example}{Flash of an ammonia reactor outlet}
+\textbf{Problem:}
+
+A stream coming out of an ammonia reactor is at 700 °F and 3000 psia. The flow rates are: nitrogen 143.3 lbmol/h, hydrogen 450.4 lbmol/h, ammonia 221.6 lbmol/h and carbon dioxide 1.8 lbmol/h. The stream is cooled to 80 °F in a flash unit at the same pressure. Determine the flow rate of each species in the vapour and the liquid stream.
+
+\tcbline
+
+\textbf{Approach in Aspen Plus:}
+
+\begin{enumerate}
+\item Components: $\mathrm{N_2}$, $\mathrm{H_2}$, $\mathrm{NH_3}$, $\mathrm{CO_2}$. Property method: an equation of state (e.g. RK-SOAVE or PENG-ROB), because these are light gases at high pressure.
+\item Flowsheet: one feed stream to a \textbf{Flash2} block with a vapour and a liquid outlet.
+\item Feed: 700 °F, 3000 psia and the given flow rates in lbmol/h.
+\item Flash2: temperature 80 °F and pressure 3000 psia.
+\item Run and read the component flow rates in \emph{Stream Results}. Check that vapour plus liquid equals the feed for every component.
+\end{enumerate}
+
+\textbf{Result} (built up together in class, mole flows in kmol/h):
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Feed} & \textbf{Liquid} & \textbf{Vapour} \\
+\midrule
+$\mathrm{N_2}$ & 65.00 & 0.35 & 64.65 \\
+$\mathrm{H_2}$ & 204.30 & 0.90 & 203.40 \\
+$\mathrm{NH_3}$ & 100.52 & 75.16 & 25.36 \\
+$\mathrm{CO_2}$ & 0.82 & 0.23 & 0.58 \\
+\textbf{Total} & \textbf{370.63} & \textbf{76.64} & \textbf{293.99} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+About 75 \% of the ammonia condenses, and the liquid is about 98 mol\% ammonia. Nearly all nitrogen and hydrogen leave with the vapour, which in an ammonia plant is recycled to the reactor. For every component, liquid plus vapour equals the feed.
+\end{example}
+
+\begin{summary}
+\begin{itemize}
+\item Aspen Plus combines input, unit models and property databases; the engineer remains responsible for the choices (GIGO).
+\item Sequential modular: every block calculates from input to output; recycles require iteration.
+\item Workflow: components and property method → flowsheet → streams → blocks → run → check.
+\item Activity coefficient models for polar liquids at low pressure; equations of state for hydrocarbons, gases and high pressure.
+\item Property analysis before simulating: pure component properties, Txy/Pxy and xy diagrams tested against NIST data, ternary maps with residue curves and distillation boundaries.
+\item An azeotrope ($y_i = x_i$) cannot be crossed by ordinary distillation; whether a model predicts it depends on the property method.
+\item Simple blocks: Mixer (outlet at the lowest inlet pressure), FSplit (same T, P and composition), Heater, Valve. Name streams and blocks, and show T and P on the flowsheet (\emph{Modify – Stream Results}) to check the flowsheet at a glance.
+\item Flash2 needs two specifications.
+\end{itemize}
+\end{summary}
+
+%------------------------------------------------------------------------------
+\section{Exercises and solutions}
+\label{sec:1-exercises}
+\begingroup\solutionfigures
+\input{Solutions_L1}
+\endgroup

@@ -1,0 +1,22 @@
+<script>
+// Zet het label "Figure 1.1." van elk bijschrift in een aparte span (vet via stijl.scss).
+document.addEventListener("DOMContentLoaded", function () {
+  // Eigen breedte per figuur:  ::: {#fig-naam breedte="50%"}
+  document.querySelectorAll("div.quarto-float[data-breedte]").forEach(function (d) {
+    var f = d.querySelector(":scope > figure");
+    if (f) f.style.width = d.getAttribute("data-breedte");
+  });
+  document.querySelectorAll("figcaption.quarto-float-caption").forEach(function (cap) {
+    var n = cap.firstChild;
+    while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.nextSibling;
+    if (!n || n.nodeType !== 3) return;
+    var m = n.textContent.match(/^\s*((Figure|Table) [\d.]+[.:])\s*/);
+    if (!m) return;
+    var s = document.createElement("span");
+    s.className = "bijschrift-label";
+    s.textContent = m[1];
+    n.textContent = n.textContent.slice(m[0].length);
+    cap.insertBefore(s, n);
+  });
+});
+</script>

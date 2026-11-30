@@ -1,0 +1,174 @@
+/*-- scss:defaults --*/
+// ===== Lettertypes en maten (voor licht én donker) =====
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap');
+
+$font-family-sans-serif: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;   // lopende tekst en menu's
+$headings-font-family:   "Source Serif 4", Georgia, serif;   // titels: rustige schreefletter
+$font-family-monospace:  "JetBrains Mono", ui-monospace, monospace;
+$font-size-root:   17px;      // basisgrootte van de tekst
+$line-height-base: 1.7;       // regelafstand in lopende tekst: ruim, zoals in een goed boek
+$headings-font-weight: 500;
+$headings-color: inherit;
+
+/*-- scss:rules --*/
+body { -webkit-font-smoothing: antialiased; font-weight: 400; }
+
+// ----- Hoofdstuktitel: groot en licht, met "Hoofdstuk n" als klein opschrift -----
+h1.title .quarto-section-identifier {
+  display: flex;               // opschrift "Hoofdstuk n" boven de titel
+  flex-direction: column;
+  align-items: flex-start;
+}
+h1.title, .quarto-title h1 {
+  font-size: 2.7rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+h1.title .chapter-number, .quarto-title h1 .chapter-number {
+  font-family: $font-family-sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tekst-zacht);
+  margin-bottom: 0.6rem;
+}
+h1.title .chapter-number::before, .quarto-title h1 .chapter-number::before { content: "Chapter "; }
+.quarto-title-block .quarto-title { margin: 1.2rem 0 2.4rem; padding: 0; border: 0; }
+
+// ----- Tussentitels -----
+main h2 { margin-top: 3rem; font-size: 1.7rem; font-weight: 500; border: 0; }
+main h3 { margin-top: 2.2rem; font-size: 1.3rem; font-weight: 500; }
+main h4 { font-size: 1.08rem; font-family: $font-family-sans-serif; font-weight: 600; }
+.header-section-number { color: var(--tekst-zacht); font-weight: 400; margin-right: 0.45em; }
+
+// ----- Lopende tekst -----
+main p, main li { text-align: left; hyphens: manual; }
+main a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+main a:hover { text-decoration-color: currentColor; }
+// verwijzingen naar vergelijkingen/figuren zonder onderlijning
+main a.quarto-xref { text-decoration: none; }
+
+// ----- Kaders: zacht gekleurd vlak, afgeronde hoeken, dunne rand in dezelfde tint -----
+div.callout {
+  border-radius: 14px;
+  border: 1px solid var(--k-rand) !important;
+  background: var(--k-bg) !important;
+  box-shadow: none;
+  margin: 2rem auto;   // gecentreerd
+  width: 90%;          // iets smaller dan de tekst, zodat de kaders uitspringen
+  padding: 0.2rem 0.4rem;
+}
+@media (max-width: 700px) { div.callout { width: 100%; } }
+div.callout .callout-header { background: transparent !important; border: 0 !important; }
+div.callout .callout-title-container {
+  font-family: $font-family-sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--k-tekst);
+  text-transform: none;
+  letter-spacing: 0;
+}
+div.callout .callout-icon::before, div.callout .callout-toggle::before { filter: none; }
+div.callout .callout-body-container { color: inherit; }
+div.callout-note      { --k-bg: var(--info-bg); --k-rand: var(--info-rand); --k-tekst: var(--info-tekst); }
+div.callout-tip       { --k-bg: var(--tip-bg);  --k-rand: var(--tip-rand);  --k-tekst: var(--tip-tekst); }
+div.callout-warning   { --k-bg: var(--let-bg);  --k-rand: var(--let-rand);  --k-tekst: var(--let-tekst); }
+div.callout-important { --k-bg: var(--bes-bg);  --k-rand: var(--bes-rand);  --k-tekst: var(--bes-tekst); }
+div.callout-caution   { --k-bg: var(--ref-bg);  --k-rand: var(--ref-rand);  --k-tekst: var(--ref-tekst); }
+div.callout.casus     { --k-bg: color-mix(in srgb, var(--accent) 7%, transparent); --k-rand: var(--accent); --k-tekst: var(--accent); }
+
+// ----- Opsommingen -----
+$lijst-afstand: 0.3rem;      // ruimte tussen twee items in een opsomming
+main li { margin-bottom: $lijst-afstand; }
+main li > p { margin-bottom: 0; }
+main ul, main ol { margin-bottom: 1.1rem; }
+
+// ----- Tabellen -----
+main table {
+  width: auto;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.94em;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  overflow: hidden;
+}
+main table thead th { background: var(--vlak); font-weight: 600; border-bottom: 1px solid var(--rand) !important; }
+main table td, main table th { padding: 0.5rem 1rem; border-top: 0; }
+main table tbody tr + tr td { border-top: 1px solid var(--rand); }
+main table caption, .table-caption, figcaption { color: var(--tekst-zacht); font-size: 0.92em; }
+
+// ----- Formules en figuren -----
+mjx-container[display="true"] { padding: 0.4rem 0; overflow-x: auto; overflow-y: hidden; }
+main figure img, main .quarto-figure img { border-radius: 12px; }
+
+// ----- Breedte van de figuren (getekend met Python) -----
+// Standaard 70% van de tekstbreedte, gecentreerd; het bijschrift volgt dezelfde breedte.
+// Andere breedte per figuur met een klasse:  ::: {#fig-naam .klein}  (40%)  .smal (55%)  .breed (85%)  .vol (100%)
+// of met een eigen percentage:  ::: {#fig-naam breedte="50%"}  (zie _figuurlabels.html)
+main div.quarto-float:has(.cell) > figure { width: 70%; margin-inline: auto; }
+main div.quarto-float.klein:has(.cell) > figure { width: 40%; }
+main div.quarto-float.smal:has(.cell) > figure { width: 55%; }
+main div.quarto-float.breed:has(.cell) > figure { width: 85%; }
+main div.quarto-float.vol:has(.cell) > figure { width: 100%; }
+main div.quarto-float:has(.cell) figure img { width: 100%; }
+main div.quarto-float .light-content p, main div.quarto-float .dark-content p { margin: 0; }
+@media (max-width: 700px) { main div.quarto-float:has(.cell) > figure { width: 100% !important; } }
+
+// ----- Bijschriften: rustig, links uitgelijnd, label "Figuur n.m" in het vet -----
+main figcaption.quarto-float-caption {
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.55;
+  margin-top: 0.7rem;
+  padding: 0 0.2rem;
+  color: var(--tekst-zacht);
+}
+main figcaption .bijschrift-label { font-weight: 600; color: $body-color; margin-right: 0.25em; }
+main div.quarto-float { margin: 2rem 0 2.2rem; }
+
+// ----- Menubalk bovenaan: tabbladen met onderstreping -----
+.navbar { border-bottom: 1px solid var(--rand); box-shadow: none; padding-top: 0.4rem; padding-bottom: 0; }
+.navbar .navbar-title { font-family: $headings-font-family; font-weight: 500; font-size: 1.45rem; letter-spacing: -0.01em; }
+.navbar .navbar-brand-container, .navbar .navbar-title { max-width: none !important; overflow: visible; white-space: nowrap; }
+.navbar .nav-link { white-space: nowrap; padding: 0.9rem 0.85rem !important; border-bottom: 2px solid transparent; font-weight: 500; }
+.navbar .nav-link:hover { border-bottom-color: var(--rand); }
+.navbar .nav-link.active, .navbar .nav-link.show { border-bottom-color: currentColor; color: $body-color !important; }
+.navbar .dropdown-menu { border-radius: 12px; border-color: var(--rand); padding: 0.4rem; font-size: 0.96rem; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.navbar .dropdown-item { border-radius: 8px; padding: 0.4rem 0.7rem; }
+// zoekveld: afgerond, met rand
+.aa-DetachedSearchButton, #quarto-search .aa-Autocomplete, .navbar #quarto-search {
+  border-radius: 10px;
+}
+.aa-DetachedSearchButton { border: 1px solid var(--rand) !important; background: var(--zoek) !important; }
+
+// ----- Navigatie links: actief item in een afgerond grijs vlak -----
+#quarto-sidebar { font-size: 0.98rem; }
+.sidebar-navigation .sidebar-link { padding: 0.35rem 0.75rem; border-radius: 10px; color: inherit; }
+.sidebar-navigation .sidebar-item a.active,
+.sidebar-navigation .sidebar-link.active {
+  background: var(--vlak);
+  color: $body-color !important;
+  font-weight: 500;
+}
+.sidebar-navigation .sidebar-item-text .chapter-number { color: var(--tekst-zacht); }
+
+// ----- Inhoudstafel rechts ("Op deze pagina") -----
+#TOC { font-size: 0.95rem; }
+#TOC h2, #toc-title { font-family: $headings-font-family; font-size: 1.05rem; font-weight: 500; }
+#TOC .nav-link { color: var(--tekst-zacht) !important; border-left: 0 !important; padding-left: 0; }
+#TOC .nav-link.active { color: $body-color !important; font-weight: 600; }
+#TOC ul ul { padding-left: 1rem; }
+
+// ----- Vorige / volgende hoofdstuk -----
+.page-navigation .nav-page a { border: 1px solid var(--rand); border-radius: 12px; padding: 0.7rem 1.1rem; text-decoration: none; }
+.page-navigation .nav-page a:hover { background: var(--vlak); }
+
+// ----- Animaties (getekend met Python, zie _figuren/huisstijl.py) -----
+// Elke animatie bestaat in een lichte en een donkere versie; toon enkel die van het thema.
+body.quarto-dark .animatie-licht, body:not(.quarto-dark) .animatie-donker { display: none; }
+main div.quarto-float video { width: 100%; height: auto; border-radius: 12px; }

@@ -1,0 +1,86 @@
+% Appendix: access to Aspen Plus – converted from Notion on 30 Nov 2026. This file is the source from now on.
+%==============================================================================
+\chapter{Access to Aspen Plus -- terminal server and computer rooms}
+\label{ch:access}
+%==============================================================================
+
+\begin{procedure}{Where can you work with Aspen Plus?}
+In the computer rooms on campus, and from home through the \textbf{terminal server} of KU Leuven. The terminal server is a service for KU Leuven students who need Aspen for their courses. Its capacity is limited, so use the computer rooms whenever possible.
+\end{procedure}
+
+\section{Working from home: the terminal server}
+
+\subsection{Step 1 – Log in}
+
+\begin{enumerate}
+\item In your web browser, go to \href{https://access.kuleuven.be}{\nolinkurl{https://access.kuleuven.be}} and log in with your KU Leuven account. This gives you a safe connection to the KU Leuven network. You need this step even on a KU Leuven Wi-Fi network, unless your computer is managed by SET-IT.
+\item Go to \href{https://vdi.set.kuleuven.be}{\nolinkurl{https://vdi.set.kuleuven.be}}. If you are asked to log in, enter your student user name and password and click \textbf{Log On} (\emph{Aanmelden}).
+\end{enumerate}
+
+\begin{tip}
+\begin{itemize}
+\item All students registered in a course that uses Aspen have been given access. If \textbf{Log On} does not work, you are probably not on this list: contact \href{mailto:stijn.dejonge@kuleuven.be}{\nolinkurl{stijn.dejonge@kuleuven.be}}.
+\item The very first time you log on, you probably have to download and install the \textbf{Citrix Receiver} (Citrix Workspace) software.
+\end{itemize}
+\end{tip}
+
+\subsection{Step 2 – Open the remote desktop}
+
+After logging on you arrive at \href{https://vdi.set.kuleuven.be/Citrix/SETWeb/}{\nolinkurl{https://vdi.set.kuleuven.be/Citrix/SETWeb/}}. At the top of the screen you see two tabs: \textbf{HOME} and \textbf{DESKTOPS} (\emph{BUREAUBLADEN}). Click \textbf{DESKTOPS}: the icon of the virtual desktop \textbf{CIT-VS-1} appears.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{Afbeeldingen/screenshot-2}
+\caption{The DESKTOPS (\emph{BUREAUBLADEN}) tab with the virtual desktop CIT-VS-1.}
+\end{figure}
+
+Click the \textbf{CIT-VS-1} icon. This opens the \emph{CIT-VS-1 Desktop Viewer}: a virtual Windows machine on which the Aspen software is installed. From its Start menu you reach all Aspen modules of our academic licence, including Aspen Plus: click the Windows Start button of the virtual desktop, type \emph{aspen} and click \textbf{Aspen Plus V14}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{Afbeeldingen/screenshot-3}
+\caption{The Start menu of the virtual desktop CIT-VS-1: type \emph{aspen} and click \textbf{Aspen Plus V14}.}
+\end{figure}
+
+\subsection{Step 3 – Work with Aspen Plus}
+
+While you work, remember that two operating systems are running: Windows (or macOS) on your own computer, \textbf{and} a second Windows in the virtual environment. When you are done, copy your files (your Aspen simulation files, .bkp) to your own computer or to your Home Folder or Personal Folder network drive, if these are available on the server.
+
+\subsection{Step 4 – Close correctly (most important!)}
+
+\begin{caution}
+\textbf{Always close in this order:}
+
+\begin{enumerate}
+\item \textbf{Close Aspen Plus} with \emph{File – Exit} after saving your work. This frees the Aspen licence you were using.
+\item \textbf{Sign out} of the virtual Windows: click the Windows Start button at the bottom left of the virtual environment, click the user icon and choose \textbf{Sign out}. This releases the server capacity for the next user, which could also be you. If you do not sign out correctly, your connection stays blocked for anyone else for at least \textbf{2 to 3 hours}.
+\item \textbf{Disconnect} from the virtual environment: click the settings wheel at the top right of the Citrix page and choose \textbf{Log off} (\emph{Afmelden}).
+\end{enumerate}
+\end{caution}
+
+\section{Computer room VHI: Aspen Plus does not start}
+
+On the computers in room VHI, Aspen Plus sometimes refuses to start. The cause is usually a previous session that was not closed correctly: Aspen Plus left your personal settings folder behind, and that folder blocks the next start. Delete it and Aspen Plus starts again.
+
+\begin{procedure}{Aspen Plus does not start: what to do}
+\begin{enumerate}
+\item Close Aspen Plus if a window or an error message of it is still open.
+\item Open \textbf{File Explorer} and go to \textbf{This PC – Local Disk (C:)}.
+\item Make hidden folders visible: the folder \textbf{ProgramData} is hidden by default.
+\begin{itemize}
+\item Windows 11: \emph{View – Show – Hidden items}.
+\item Windows 10: tab \emph{View}, tick \emph{Hidden items}.
+\end{itemize}
+\item Open the folder \textbf{ProgramData}, then the folder \textbf{AspenTech - APED v14}.
+\item In AspenTech, find the folder named after \textbf{your student number} (e.g. r0123456) and delete it. Delete only your own folder: leave the other folders in AspenTech alone.
+\item Start Aspen Plus again.
+\end{enumerate}
+\end{procedure}
+
+\begin{tip}
+Shortcut: type \texttt{C:\textbackslash{}ProgramData\textbackslash{}AspenTech} in the address bar of File Explorer and press Enter. This opens the folder directly, even when hidden items are not shown.
+\end{tip}
+
+\begin{tip}
+Prevention: always close Aspen Plus with \emph{File – Exit} before you log off or shut down the computer.
+\end{tip}
