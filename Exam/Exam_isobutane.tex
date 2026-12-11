@@ -1,0 +1,343 @@
+% Exam question (draft, 11 Dec 2026): isobutane from n-butane.
+% Built after the review exercise R.1. NOT part of the course book (main.tex does not include this file).
+% Compile separately: pdflatex Exam_isobutane.tex  (set \solutionstrue/\solutionsfalse below).
+\documentclass[11pt,a4paper]{article}
+\usepackage{mathpazo}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,float,array,booktabs,enumitem,xcolor}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{newunicodechar}
+\newunicodechar{°}{\ensuremath{^\circ}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{³}{\ensuremath{^{3}}}
+\newunicodechar{²}{\ensuremath{^{2}}}
+\newunicodechar{–}{--}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\newif\ifsolutions
+\solutionstrue   % \solutionsfalse = exam paper for the students
+\newcommand{\tbc}{\emph{to be completed after checking in Aspen Plus}}
+\newcommand{\nC}{\mathrm{n\text{-}C_4H_{10}}}
+\newcommand{\iC}{\mathrm{i\text{-}C_4H_{10}}}
+
+\title{Chemical Engineering Computing -- exam question\\[2pt]\large Isobutane from n-butane: reactor, C4 splitter and energy integration}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+
+\section*{Problem}
+
+Isobutane is a feedstock for alkylation (high-octane gasoline) and for the production of MTBE and isobutylene. It can be made from n-butane by catalytic isomerisation in the vapour phase:
+
+\[
+\nC \;\rightleftharpoons\; \iC \qquad \Delta H_r \approx -8.6\ \text{kJ/mol}
+\]
+
+The reaction is reversible and mildly exothermic, so the equilibrium conversion decreases with temperature while the reaction rate increases with temperature.
+
+A liquid n-butane feed is pumped to the reactor pressure, evaporated and heated to the reactor temperature, and converted in an isothermal tubular reactor. The reactor product is cooled until it is fully liquid, expanded to the column pressure and separated in a distillation column (a ``C4 splitter''): isobutane leaves at the top, unconverted n-butane at the bottom. Figure~\ref{fig:exam} gives the basic flowsheet; all conditions follow from the text and the table below.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\toprule
+\textbf{Stream or block} & \textbf{Data} \\
+\midrule
+Feed & 100 kmol/h; 98 mol\% n-butane, 2 mol\% isobutane; 25 °C, 4 bar (liquid) \\
+Pump & outlet pressure 8 bar \\
+Heater & outlet temperature = reactor temperature, no pressure drop \\
+Reactor (RPlug) & isothermal at the reactor inlet temperature (initially 180 °C); 8 bar, no pressure drop; one tube, length 10 m, inner diameter 1.13 m; vapour phase only \\
+Kinetics & see below \\
+Cooler & 45 °C, no pressure drop \\
+Valve & outlet pressure 7 bar \\
+Column & 7 bar (condenser and reboiler), no pressure drop, total condenser \\
+Product specification & isobutane product (distillate) at least 98 mol\% isobutane \\
+Property method & PENG-ROB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Kinetics.} The forward reaction is first order in n-butane, with the rate per unit of reactor volume:
+
+\[
+r_f = k_f\,C_{\mathrm{n\text{-}C_4}}, \qquad k_f = 2.5\cdot10^{7}\ \mathrm{s^{-1}}\;\exp\!\left(-\frac{80\ \text{kJ/mol}}{RT}\right)
+\]
+
+with the concentration $C$ in kmol/m³ (molarity) and $r_f$ in kmol/(m³·s). The reverse reaction is first order in isobutane. The equilibrium constant (based on concentrations) is
+
+\[
+K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0.14\,\exp\!\left(\frac{1030\ \text{K}}{T}\right)
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{Afbeeldingen/figure-exam-isom}
+\caption{Basic flowsheet of the isobutane process. The dashed line is the optional recycle of question 9.}
+\label{fig:exam}
+\end{figure}
+
+\subsection*{Questions}
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Binary system.} Select the components and the property method PENG-ROB. Make a Txy and an xy diagram of isobutane and n-butane at 7 bar. Read the boiling points of both pure components and estimate the relative volatility at $x = 0.5$. What does this mean for the column (number of stages, reflux)? Why is the column operated at 7 bar and not at atmospheric pressure?
+
+\item \textbf{Reaction.} Derive the pre-exponential factor and the activation energy of the reverse reaction from $k_f$ and $K_e$. Calculate by hand the equilibrium mole fraction of isobutane at 180 °C and 200 °C. Enter the reaction in Aspen Plus as a POWERLAW reaction set.
+
+\item \textbf{Reactor section.} Simulate the feed, the pump, the heater and the RPlug at 180 °C. Report the isobutane flow at the reactor outlet, the conversion of n-butane, the residence time, the heater duty and the reactor duty. How close is the reactor outlet to equilibrium?
+
+\item \textbf{Design choice: reactor temperature.} Run a sensitivity analysis on the reactor temperature (the heater outlet temperature) between 120 and 260 °C. Tabulate the isobutane flow at the reactor outlet, the heater duty and the reactor duty, plot the isobutane flow against the temperature, and explain the shape of the curve. \textbf{Choose} the reactor temperature and justify your choice, taking into account the production and the steam level needed in the heater. Use your choice, rounded to 10 °C, in the rest of the exam.
+
+\item \textbf{Shortcut design of the column.} Add the cooler and the valve. Design the column with DSTWU: isobutane is the light key with a recovery of 0.98 in the distillate, n-butane the heavy key with a recovery of 0.03 in the distillate, and the reflux ratio is 1.5 times the minimum reflux ratio. Report $R_{min}$, $R$, $N_{min}$, $N$, the feed stage, the distillate rate and the condenser and reboiler duties and temperatures. Does the distillate meet the product specification?
+
+\emph{If your reactor does not work, continue from here with a column feed of 55 kmol/h isobutane and 45 kmol/h n-butane at 45 °C and 8 bar.}
+
+\item \textbf{Rigorous column and design spec.} Simulate the column with RadFrac, using the results of DSTWU. Then use a design spec to meet exactly 98 mol\% isobutane in the distillate by varying the reflux ratio (distillate rate fixed). Report the reflux ratio, the recovery of isobutane, and the condenser and reboiler duties.
+
+\item \textbf{Utilities.} Assign the cheapest suitable utility to every block that needs heating or cooling (heater, reactor, cooler, condenser, reboiler) and electricity to the pump. Available: cooling water (20 → 25 °C), LP, MP and HP steam, an LP steam generator (default conditions) and electricity, with a minimum temperature difference of about 10 K. Justify every choice in one line and report the total utility cost (\$/h) and the $\mathrm{CO_2}$ emissions (kg/h).
+
+\item \textbf{Energy optimisation.} Propose at least one measure to reduce the utility use of the process. Implement one of them in a copy of your model, check that it is feasible (no temperature crossover, minimum approach about 10 K), and compare the duties per block, the utility cost and the $\mathrm{CO_2}$ emissions before and after in one table. Describe in a few lines a second measure that would save even more energy (no simulation needed).
+
+\item \textbf{Optional extension (bonus, only if you have time left): recycle.} Recycle the bottoms (mainly n-butane) to the reactor: pump it back to 8 bar and mix it with the fresh feed after the feed pump. Before you close the loop, deactivate the design spec, fix the reflux ratio at its result of question 6, and specify a distillate to feed ratio D:F of 0.5. How much isobutane is produced now, what is the conversion per pass and what is the overall conversion of n-butane? If the loop does not converge, describe what you tried; the questions above do not depend on this extension.
+\end{enumerate}
+
+\ifsolutions
+\newpage
+\section*{Model solution}
+
+\noindent\textbf{Time estimate and suggested weighting} (90 min of work for a student who has done the exercises of the course; the 30 min reserve comes on top):
+
+\begin{center}
+\small
+\begin{tabular}{lccl}
+\toprule
+\textbf{Question} & \textbf{Time (min)} & \textbf{Points /20} & \textbf{Main risk} \\
+\midrule
+Reading, sketch & 5 & -- & \\
+1 Binary system & 7 & 2 & -- \\
+2 Reaction & 9 & 2 & units of $k$ and $E$ \\
+3 Reactor section & 10 & 2 & reacting phase Vapor \\
+4 Sensitivity analysis + choice & 12 & 3 & -- \\
+5 DSTWU & 10 & 2 & key components, RR $-1.5$ \\
+6 RadFrac + design spec & 11 & 2 & DS range \\
+7 Utilities & 12 & 3 & -- \\
+8 Energy optimisation & 14 & 4 & crossover in HeatX \\
+\midrule
+\textbf{Total} & \textbf{90} & \textbf{20} & \\
+9 Recycle (bonus) & 10--15 & +2 & convergence \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The fallback column feed after question 5 makes sure that a student who gets stuck in the reactor can still do questions 5--8.
+
+\medskip
+\noindent The hand estimates below assume an ideal gas in the reactor and Raoult's law with pure-component vapour pressures for the column. Peng--Robinson gives slightly different values, so the Aspen Plus results will deviate by a few per cent. Numerical results are \tbc.
+
+\subsection*{Question 1 -- Binary system}
+
+\begin{itemize}
+\item Components: ISOBUTANE ($\iC$) and N-BUTANE ($\nC$); property method PENG-ROB (given).
+\item Txy/xy: \emph{Analysis -- Binary}, Txy, pressure 7 bar (the xy plot comes with the same run).
+\item Hand estimate (vapour pressures): at 7 bar isobutane boils at about \textbf{51 °C} and n-butane at about \textbf{64 °C}. The relative volatility is about \textbf{1.37} (1.38 at the top, 1.36 at the bottom).
+\item Consequence: the two-phase lens is very narrow (only about 13 K between the boiling points) and $\alpha$ is close to 1, so the column needs many stages (about 40) and a high reflux ratio (about 7). This is typical for a C4 splitter and makes the column the largest energy user of the process.
+\item Pressure: at 1 atm isobutane boils at −12 °C, so the condenser would need a refrigerant. At 7 bar the distillate condenses at about 51 °C and \textbf{cooling water} (20 → 25 °C) can be used. The reboiler is then at about 64 °C, which is still easy to heat.
+\item Aspen Plus results: \tbc.
+\end{itemize}
+
+\subsection*{Question 2 -- Reaction}
+
+\begin{itemize}
+\item At equilibrium $k_f C_{n} = k_r C_{i}$, so $k_r = k_f/K_e$:
+\[
+k_r = \frac{2.5\cdot10^{7}}{0.14}\,\exp\!\left(-\frac{80\,000}{RT} - \frac{1030}{T}\right) = 1.79\cdot10^{8}\ \mathrm{s^{-1}}\,\exp\!\left(-\frac{88.56\ \text{kJ/mol}}{RT}\right)
+\]
+because $1030\ \text{K} \cdot R = 8.56$ kJ/mol. Check: $E_f - E_r = 80 - 88.56 = -8.56$ kJ/mol $= \Delta H_r$ (exothermic).
+\item Equilibrium mole fraction of isobutane: $y_{i,eq} = K_e/(1+K_e)$.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+$T$ (°C) & $K_e$ & $y_{i,eq}$ \\
+\midrule
+180 & 1.36 & 0.576 \\
+200 & 1.23 & 0.553 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Aspen Plus: \emph{Reactions -- New -- POWERLAW}. Either one reaction of type \emph{Reversible} or two \emph{Kinetic} reactions (forward: N-BUTANE → ISOBUTANE, order 1 in N-BUTANE, $k = 2.5\cdot10^7$, $E = 80$ kJ/mol; reverse: ISOBUTANE → N-BUTANE, order 1 in ISOBUTANE, $k = 1.79\cdot10^8$, $E = 88.56$ kJ/mol). Reacting phase \textbf{Vapor} (default is Liquid: then nothing reacts), rate basis \emph{Reac (vol)}, concentration basis \emph{Molarity}, $T_0$ empty. Mind the units of $E$ (kJ/mol versus kJ/kmol).
+\end{itemize}
+
+\subsection*{Question 3 -- Reactor section at 180 °C}
+
+\begin{itemize}
+\item Pump: discharge 8 bar. Heater: 180 °C, 0 bar pressure drop (or 8 bar). RPlug: \emph{Reactor with specified temperature}, option \emph{Constant at inlet temperature}, 1 tube, $L$ = 10 m, $D$ = 1.13 m ($V$ = 10.0 m³), valid phases \emph{Vapor-Only}, reaction set of question 2.
+\item Hand estimate: for a reversible first-order reaction in an isothermal plug flow reactor at constant molar flow,
+\[
+y_i = y_{i,eq} + (y_{i,0} - y_{i,eq})\,e^{-(k_f+k_r)\tau}
+\]
+At 180 °C: $k_f = 0.0150\ \mathrm{s^{-1}}$, $k_r = 0.0110\ \mathrm{s^{-1}}$; volumetric flow (ideal gas) 0.131 m³/s, so $\tau \approx 76$ s and $(k_f+k_r)\tau \approx 2.0$. Result: $y_i \approx 0.50$, i.e. \textbf{about 50 kmol/h isobutane}, conversion of n-butane $(50-2)/98 \approx 0.49$, which is 87 \% of the equilibrium value 0.576: the reactor is still \textbf{kinetically limited} at 180 °C.
+\item Heater (25 °C liquid → 180 °C vapour): about 1.1 MW. Pump: hydraulic power about 1.1 kW (10.1 m³/h × 4 bar); Aspen Plus reports more because of the efficiency. Reactor: about $-8.6$ kJ/mol × 48 kmol/h ≈ $-0.11$ MW (heat must be \textbf{removed}).
+\item Aspen Plus results: \tbc.
+\end{itemize}
+
+\subsection*{Question 4 -- Sensitivity analysis and design choice}
+
+\begin{itemize}
+\item \emph{Model Analysis Tools -- Sensitivity}. Vary: Block-Var, Heater, TEMP (the RPlug follows because it runs at its inlet temperature; if a student fixed the RPlug temperature, both must change together, e.g. with a Calculator). Range 120--260 °C, step 10 °C. Define: mole flow of ISOBUTANE in the reactor outlet, heater duty (QCALC) and reactor duty (QCALC). Tabulate and plot.
+\item Hand estimate (ideal gas):
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$T$ (°C) & Isobutane out (kmol/h) & Equilibrium (kmol/h) & $\tau$ (s) \\
+\midrule
+120 & 6.8 & 65.8 & 88 \\
+140 & 15.7 & 62.9 & 84 \\
+160 & 32.6 & 60.2 & 80 \\
+180 & 50.0 & 57.6 & 76 \\
+190 & 54.1 & 56.4 & 75 \\
+\textbf{200} & \textbf{54.8} & 55.3 & 73 \\
+210 & 54.1 & 54.1 & 72 \\
+220 & 53.1 & 53.1 & 70 \\
+240 & 51.0 & 51.0 & 68 \\
+260 & 49.1 & 49.1 & 65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Shape: at low temperature the reaction is too slow (kinetic regime), so the production rises steeply with temperature. Above about 200 °C the outlet reaches equilibrium and the production follows the equilibrium curve, which falls with temperature (exothermic reaction). The maximum lies where both effects meet: \textbf{about 200 °C, ≈ 55 kmol/h isobutane}.
+\item Choice: \textbf{200 °C} (190 °C is also defensible: 1 \% less isobutane, a slightly smaller heater duty and less catalyst ageing). Every temperature above about 165 °C needs \textbf{HP steam} in the heater, because MP steam (≈ 175 °C) is not 10 K hotter than the heater outlet. Staying below 165 °C to use MP steam costs more than 40 \% of the production, which is not worth it.
+\item Accept any well-argued choice between 190 and 210 °C. The rest of this model solution uses 200 °C.
+\item Aspen Plus results: \tbc.
+\end{itemize}
+
+\subsection*{Question 5 -- DSTWU}
+
+\begin{itemize}
+\item Cooler: 45 °C, 0 pressure drop. At 8 bar and 45 °C the product is liquid (bubble pressure about 5.3 bar). Valve: 7 bar; the stream stays liquid (slightly subcooled).
+\item DSTWU: light key ISOBUTANE, recovery 0.98; heavy key N-BUTANE, recovery 0.03; condenser and reboiler 7 bar; total condenser; reflux ratio \textbf{−1.5} (negative value = multiple of $R_{min}$).
+\item Hand estimate (column feed ≈ 54.8 kmol/h isobutane, 45.2 kmol/h n-butane; $\alpha \approx 1.37$; saturated liquid feed; Underwood for a binary, Fenske, Gilliland/Molokanov):
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Quantity & Hand estimate \\
+\midrule
+Distillate & 55.1 kmol/h, 97.5 mol\% isobutane \\
+Bottoms & 44.9 kmol/h, 2.4 mol\% isobutane \\
+$R_{min}$ & ≈ 4.6 \\
+$R = 1.5\,R_{min}$ & ≈ 6.9 \\
+$N_{min}$ & ≈ 24 \\
+$N$ & ≈ 39 \\
+Condenser & ≈ 51 °C, ≈ $-2.1$ MW \\
+Reboiler & ≈ 64 °C, ≈ 2.2 MW \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item The recoveries 0.98/0.03 give about 97.5 mol\% isobutane in the distillate: \textbf{just below the 98 \% specification}. This is why question 6 needs a design spec.
+\item Reboiler duty check: $V = (R+1)D \approx 7.9 \times 55 \approx 440$ kmol/h, times the heat of evaporation of n-butane at 7 bar (18.4 kJ/mol) gives about 2.2 MW. The column uses about twice as much heat as the heater.
+\item Aspen Plus results: \tbc.
+\end{itemize}
+
+\subsection*{Question 6 -- RadFrac and design spec}
+
+\begin{itemize}
+\item RadFrac: \emph{Equilibrium}, number of stages = DSTWU $N$ rounded up (including condenser and reboiler), total condenser, distillate rate and reflux ratio from DSTWU, feed \emph{Above-Stage} on the DSTWU feed stage, condenser pressure 7 bar.
+\item Design spec inside RadFrac (\emph{Specifications -- Design Specifications}): mole purity 0.98 of ISOBUTANE in the distillate; \emph{Vary}: reflux ratio, range for example 4--15. With the distillate rate fixed, a higher reflux ratio pushes more isobutane over the top. A purity spec with the reflux ratio as variable converges well for a binary column, so this design spec should cause no problems. If it does not converge, check that 98 \% is reachable: the distillate (≈ 55 kmol/h) must contain at least 54 kmol/h isobutane, and the feed contains about 54.8 kmol/h.
+\item Expected: reflux ratio somewhat higher than the DSTWU value, recovery of isobutane about 0.98, reboiler and condenser duty a few per cent higher. Aspen Plus results: \tbc.
+\end{itemize}
+
+\subsection*{Question 7 -- Utilities}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}}
+\toprule
+\textbf{Block} & \textbf{Temperature level} & \textbf{Duty (estimate)} & \textbf{Utility and reason} \\
+\midrule
+Heater & 25 → 200 °C & ≈ 1.17 MW & \textbf{HP steam} (250 °C); MP steam (175 °C) cannot reach 200 °C \\
+Pump & -- & ≈ 2 kW & electricity \\
+Reactor & 200 °C (cooling) & ≈ $-0.13$ MW & \textbf{LP steam generator}: the reactor is more than 10 K above 135 °C, so its heat produces LP steam (a credit); cooling water also works but wastes the heat \\
+Cooler & 200 → 45 °C & ≈ $-1.06$ MW & \textbf{cooling water}; the stream condenses at about 60--65 °C, well above 25 °C \\
+Condenser & ≈ 51 °C & ≈ $-2.1$ MW & \textbf{cooling water} (above 35 °C) \\
+Reboiler & ≈ 64 °C & ≈ 2.2 MW & \textbf{LP steam} (125 °C), the cheapest steam level \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Steam use (hand): HP steam ≈ 1167 kW / 1714 kJ/kg ≈ 2.5 t/h; LP steam ≈ 2236 kW / 2190 kJ/kg ≈ 3.7 t/h. Cooling water ≈ $Q/(4.18 \times 5)$: about 180 t/h for the cooler and 360 t/h for the condenser.
+\item In Aspen Plus: \emph{Utilities -- New} for CW, LPS, MPS, HPS, LPSGEN and ELEC; assign them in the blocks (\emph{Utility} field of Heater, RPlug and Pump; condenser and reboiler of RadFrac). Cost and $\mathrm{CO_2}$ under \emph{Results -- Utilities}: \tbc.
+\end{itemize}
+
+\subsection*{Question 8 -- Energy optimisation}
+
+\textbf{Proposal A (expected answer): feed--effluent heat exchanger.} The reactor product (vapour at 200 °C) is cooled with cooling water, while the reactor feed is heated with HP steam. Replace part of both by a HeatX between the cold liquid feed (after the pump) and the hot reactor product (before the cooler).
+
+\begin{itemize}
+\item HeatX: Shortcut, countercurrent; hot side = reactor product, cold side = pump outlet; specification \textbf{hot stream outlet temperature 80 °C}. The heater (HP steam) heats the cold outlet further to 200 °C, the cooler (cooling water) cools the hot outlet further to 45 °C.
+\item Why 80 °C: the reactor product starts to condense at about 63 °C (8 bar) and the feed boils at about 69 °C. If the hot side is cooled much below about 80 °C, its condensation would have to happen against the boiling feed, which is hotter: \textbf{temperature crossover}. Check the TQ curve (\emph{Thermal Results}); the minimum approach should be about 10 K or more.
+\item Hand estimate: the hot vapour (≈ 100 kmol/h) cooled from 200 to 80 °C gives about \textbf{0.45 MW}. The cold feed is heated from 25 °C to its boiling point (≈ 69 °C) and about half of it evaporates. Temperature differences: 131 K at the hot end, 55 K at the cold end, about 63 K where the feed starts to boil. Required area with $U$ = 850 W/(m²·K) and LMTD ≈ 87 K: about 6 m².
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\centering\arraybackslash}p{0.18\linewidth}>{\centering\arraybackslash}p{0.18\linewidth}>{\centering\arraybackslash}p{0.2\linewidth}}
+\toprule
+\textbf{Duty (hand estimate)} & \textbf{Before} & \textbf{After (A)} & \textbf{Saving} \\
+\midrule
+Heater, HP steam & 1.17 MW & 0.72 MW & −38 \% \\
+Cooler, cooling water & 1.06 MW & 0.62 MW & −42 \% \\
+Column (LP steam, CW) & 2.2 / 2.1 MW & unchanged & -- \\
+Utility cost (\$/h) & \multicolumn{3}{c}{\tbc} \\
+$\mathrm{CO_2}$ (kg/h) & \multicolumn{3}{c}{\tbc} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The saving on HP steam is the most valuable one (expensive steam with the highest emission factor). The total energy use drops by roughly 10 \%, because the column dominates.
+
+\textbf{Other acceptable proposals} (B is the expected second measure in words; a student who implements B instead of A gets full marks):
+
+\begin{itemize}
+\item \textbf{B: heat pump on the column (vapour recompression).} The temperature lift between condenser (≈ 51 °C) and reboiler (≈ 64 °C) is small, which is the ideal case for a heat pump (Lesson 2, Example 2.3). Compress the overhead vapour from 7 bar to about 12 bar, so that it condenses at about 74 °C, at least 10 K above the reboiler, and use it to boil the bottoms. With a COP of about 10 (isentropic efficiency 0.72), roughly 0.2 MW of electricity replaces about 2.2 MW of LP steam and most of the cooling water. This is the largest saving and is used in industrial C4 splitters, but it is harder to model (Compr + HeatX instead of the reboiler, or the reboiler duty supplied by a heat stream).
+\item \textbf{C: use the reactor heat.} The reactor duty at 200 °C (≈ 0.13 MW) can preheat the feed instead of generating LP steam; small effect.
+\item \textbf{D: reactor at 190 °C} instead of 200 °C: slightly smaller heater duty, 1 \% less isobutane. Acceptable only if the student quantifies both effects.
+\end{itemize}
+
+\noindent Not acceptable: using the reactor product in the reboiler without checking temperatures (the product condenses at about 63 °C, which is \emph{below} the reboiler at 64 °C), or lowering the column pressure (the condenser would need a refrigerant).
+
+\subsection*{Question 9 -- Optional recycle}
+
+\begin{itemize}
+\item Add a pump on the bottoms (7 → 8 bar) and a Mixer after the feed pump. Deactivate the design spec of question 6, fix the reflux ratio at its result and set D:F = 0.5. Do the recycle on the model of question 7 (without the HeatX of question 8): one loop is easier to converge than two. Leave the tear stream to Aspen Plus or choose the recycle stream; an initial estimate of about 100 kmol/h n-butane helps.
+\item Without a purge, everything that enters must leave with the distillate, so at steady state $D = 100$ kmol/h and the reactor feed is $D/(D{:}F) = 200$ kmol/h (about 100 kmol/h recycle). The loop gain is 0.5, so Wegstein or direct substitution converges in a few iterations.
+\item Hand estimate: the residence time halves (≈ 37 s at 200 °C), so $(k_f + k_r)\tau \approx 2.4$ and the isobutane fraction at the reactor outlet drops to about 0.51 (conversion per pass of n-butane about 0.49). The overall conversion of n-butane rises to well above 90 \%: almost all n-butane leaves as isobutane, so the isobutane production rises from about 54 to about \textbf{95 kmol/h}. The price is twice the flow through heater, reactor, cooler and column: the column duties roughly double. The distillate purity follows from the fixed reflux ratio and D:F and is no longer controlled.
+\item Link with Lesson 4: conversion per pass (equation 4.5) versus overall conversion (equation 4.6).
+\item Aspen Plus results: \tbc.
+\end{itemize}
+
+\fi
+\end{document}
