@@ -90,23 +90,23 @@ K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0
 \subsection*{Questions}
 
 \begin{enumerate}[label=\arabic*.]
-\item \textbf{Binary system.} Select the components and the property method PENG-ROB. Make a Txy diagram of isobutane and n-butane at 7 bar and read the boiling points of both pure components. What does the diagram mean for the column (number of stages, reflux)? Why is the column operated at 7 bar and not at atmospheric pressure?
+\item \textbf{Binary system.} Select the components and the property method PENG-ROB. Make a Txy and an xy diagram of isobutane and n-butane at 7 bar. Read the boiling points of both pure components and estimate the relative volatility at $x = 0.5$. What does this mean for the column (number of stages, reflux)? Why is the column operated at 7 bar and not at atmospheric pressure?
 
-\item \textbf{Reaction.} Derive the pre-exponential factor and the activation energy of the reverse reaction from $k_f$ and $K_e$. Calculate by hand the equilibrium mole fraction of isobutane at 180 °C. Enter the reaction in Aspen Plus as a POWERLAW reaction set.
+\item \textbf{Reaction.} Derive the pre-exponential factor and the activation energy of the reverse reaction from $k_f$ and $K_e$. Calculate by hand the equilibrium mole fraction of isobutane at 180 °C and 200 °C. Enter the reaction in Aspen Plus as a POWERLAW reaction set.
 
-\item \textbf{Reactor section.} Simulate the feed, the pump, the heater and the RPlug at 180 °C. Report the isobutane flow at the reactor outlet, the conversion of n-butane and the heater duty. Is the reactor outlet at equilibrium?
+\item \textbf{Reactor section.} Simulate the feed, the pump, the heater and the RPlug at 180 °C. Report the isobutane flow at the reactor outlet, the conversion of n-butane, the residence time, the heater duty and the reactor duty. How close is the reactor outlet to equilibrium?
 
-\item \textbf{Design choice: reactor temperature.} Run a sensitivity analysis on the reactor temperature (the heater outlet temperature) between 120 and 260 °C. Tabulate the isobutane flow at the reactor outlet and the heater duty, and explain the shape of the isobutane curve. \textbf{Choose} the reactor temperature and justify your choice, taking into account the production and the steam level needed in the heater. Use your choice, rounded to 10 °C, in the rest of the exam.
+\item \textbf{Design choice: reactor temperature.} Run a sensitivity analysis on the reactor temperature (the heater outlet temperature) between 120 and 260 °C. Tabulate the isobutane flow at the reactor outlet, the heater duty and the reactor duty, plot the isobutane flow against the temperature, and explain the shape of the curve. \textbf{Choose} the reactor temperature and justify your choice, taking into account the production and the steam level needed in the heater. Use your choice, rounded to 10 °C, in the rest of the exam.
 
-\item \textbf{Shortcut design of the column.} Add the cooler and the valve. Design the column with DSTWU: isobutane is the light key with a recovery of 0.98 in the distillate, n-butane the heavy key with a recovery of 0.03 in the distillate, and the reflux ratio is 1.5 times the minimum reflux ratio. Report $R_{min}$, $R$, $N$, the feed stage, the distillate rate and the reboiler duty. Does the distillate meet the product specification?
+\item \textbf{Shortcut design of the column.} Add the cooler and the valve. Design the column with DSTWU: isobutane is the light key with a recovery of 0.98 in the distillate, n-butane the heavy key with a recovery of 0.03 in the distillate, and the reflux ratio is 1.5 times the minimum reflux ratio. Report $R_{min}$, $R$, $N_{min}$, $N$, the feed stage, the distillate rate and the condenser and reboiler duties and temperatures. Does the distillate meet the product specification?
 
 \emph{If your reactor does not work, continue from here with a column feed of 55 kmol/h isobutane and 45 kmol/h n-butane at 45 °C and 8 bar.}
 
-\item \textbf{Rigorous column and design spec.} Simulate the column with RadFrac, using the results of DSTWU. Then use a design spec to meet exactly 98 mol\% isobutane in the distillate by varying the reflux ratio (distillate rate fixed). Report the reflux ratio and the reboiler duty.
+\item \textbf{Rigorous column and design spec.} Simulate the column with RadFrac, using the results of DSTWU. Then use a design spec to meet exactly 98 mol\% isobutane in the distillate by varying the reflux ratio (distillate rate fixed). Report the reflux ratio, the recovery of isobutane, and the condenser and reboiler duties.
 
-\item \textbf{Utilities.} Assign the cheapest suitable utility to the heater, the cooler, the condenser and the reboiler. Available: cooling water (20 → 25 °C) and LP, MP and HP steam (default conditions), with a minimum temperature difference of about 10 K. Justify every choice in one line and report the total utility cost (\$/h) and the $\mathrm{CO_2}$ emissions (kg/h).
+\item \textbf{Utilities.} Assign the cheapest suitable utility to every block that needs heating or cooling (heater, reactor, cooler, condenser, reboiler) and electricity to the pump. Available: cooling water (20 → 25 °C), LP, MP and HP steam, an LP steam generator (default conditions) and electricity, with a minimum temperature difference of about 10 K. Justify every choice in one line and report the total utility cost (\$/h) and the $\mathrm{CO_2}$ emissions (kg/h).
 
-\item \textbf{Energy optimisation.} Propose one measure to reduce the utility use of the process that you can implement with \textbf{one extra block}. Implement it in a copy of your model, check that it is feasible (no temperature crossover, minimum approach about 10 K), and compare the heater and cooler duties, the utility cost and the $\mathrm{CO_2}$ emissions before and after in one table.
+\item \textbf{Energy optimisation.} Propose at least one measure to reduce the utility use of the process. Implement one of them in a copy of your model, check that it is feasible (no temperature crossover, minimum approach about 10 K), and compare the duties per block, the utility cost and the $\mathrm{CO_2}$ emissions before and after in one table. Describe in a few lines a second measure that would save even more energy (no simulation needed).
 
 \item \textbf{Optional extension (bonus, only if you have time left): recycle.} Recycle the bottoms (mainly n-butane) to the reactor: pump it back to 8 bar and mix it with the fresh feed after the feed pump. Before you close the loop, deactivate the design spec, fix the reflux ratio at its result of question 6, and specify a distillate to feed ratio D:F of 0.5. How much isobutane is produced now, what is the conversion per pass and what is the overall conversion of n-butane? If the loop does not converge, describe what you tried; the questions above do not depend on this extension.
 \end{enumerate}
@@ -115,7 +115,7 @@ K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0
 \newpage
 \section*{Model solution}
 
-\noindent\textbf{Time estimate and suggested weighting} (exam time 1.5 h, for a student who has done the exercises of the course):
+\noindent\textbf{Time estimate and suggested weighting} (90 min of work for a student who has done the exercises of the course; the 30 min reserve comes on top):
 
 \begin{center}
 \small
@@ -124,15 +124,14 @@ K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0
 \textbf{Question} & \textbf{Time (min)} & \textbf{Points /20} & \textbf{Main risk} \\
 \midrule
 Reading, sketch & 5 & -- & \\
-1 Binary system & 5 & 2 & -- \\
-2 Reaction & 8 & 2 & units of $k$ and $E$ \\
-3 Reactor section & 8 & 2 & reacting phase Vapor \\
-4 Sensitivity analysis + choice & 10 & 3 & -- \\
-5 DSTWU & 8 & 3 & key components, RR $-1.5$ \\
-6 RadFrac + design spec & 10 & 2 & DS range \\
-7 Utilities & 10 & 2 & -- \\
-8 Energy optimisation & 12 & 4 & crossover in HeatX \\
-Buffer (checks, answers) & 14 & & \\
+1 Binary system & 7 & 2 & -- \\
+2 Reaction & 9 & 2 & units of $k$ and $E$ \\
+3 Reactor section & 10 & 2 & reacting phase Vapor \\
+4 Sensitivity analysis + choice & 12 & 3 & -- \\
+5 DSTWU & 10 & 2 & key components, RR $-1.5$ \\
+6 RadFrac + design spec & 11 & 2 & DS range \\
+7 Utilities & 12 & 3 & -- \\
+8 Energy optimisation & 14 & 4 & crossover in HeatX \\
 \midrule
 \textbf{Total} & \textbf{90} & \textbf{20} & \\
 9 Recycle (bonus) & 10--15 & +2 & convergence \\
@@ -149,7 +148,7 @@ Buffer (checks, answers) & 14 & & \\
 
 \begin{itemize}
 \item Components: ISOBUTANE ($\iC$) and N-BUTANE ($\nC$); property method PENG-ROB (given).
-\item Txy: \emph{Analysis -- Binary}, Txy, pressure 7 bar.
+\item Txy/xy: \emph{Analysis -- Binary}, Txy, pressure 7 bar (the xy plot comes with the same run).
 \item Hand estimate (vapour pressures): at 7 bar isobutane boils at about \textbf{51 °C} and n-butane at about \textbf{64 °C}. The relative volatility is about \textbf{1.37} (1.38 at the top, 1.36 at the bottom).
 \item Consequence: the two-phase lens is very narrow (only about 13 K between the boiling points) and $\alpha$ is close to 1, so the column needs many stages (about 40) and a high reflux ratio (about 7). This is typical for a C4 splitter and makes the column the largest energy user of the process.
 \item Pressure: at 1 atm isobutane boils at −12 °C, so the condenser would need a refrigerant. At 7 bar the distillate condenses at about 51 °C and \textbf{cooling water} (20 → 25 °C) can be used. The reboiler is then at about 64 °C, which is still easy to heat.
@@ -279,6 +278,8 @@ Reboiler & ≈ 64 °C, ≈ 2.2 MW \\
 \textbf{Block} & \textbf{Temperature level} & \textbf{Duty (estimate)} & \textbf{Utility and reason} \\
 \midrule
 Heater & 25 → 200 °C & ≈ 1.17 MW & \textbf{HP steam} (250 °C); MP steam (175 °C) cannot reach 200 °C \\
+Pump & -- & ≈ 2 kW & electricity \\
+Reactor & 200 °C (cooling) & ≈ $-0.13$ MW & \textbf{LP steam generator}: the reactor is more than 10 K above 135 °C, so its heat produces LP steam (a credit); cooling water also works but wastes the heat \\
 Cooler & 200 → 45 °C & ≈ $-1.06$ MW & \textbf{cooling water}; the stream condenses at about 60--65 °C, well above 25 °C \\
 Condenser & ≈ 51 °C & ≈ $-2.1$ MW & \textbf{cooling water} (above 35 °C) \\
 Reboiler & ≈ 64 °C & ≈ 2.2 MW & \textbf{LP steam} (125 °C), the cheapest steam level \\
@@ -288,7 +289,7 @@ Reboiler & ≈ 64 °C & ≈ 2.2 MW & \textbf{LP steam} (125 °C), the cheapest s
 
 \begin{itemize}
 \item Steam use (hand): HP steam ≈ 1167 kW / 1714 kJ/kg ≈ 2.5 t/h; LP steam ≈ 2236 kW / 2190 kJ/kg ≈ 3.7 t/h. Cooling water ≈ $Q/(4.18 \times 5)$: about 180 t/h for the cooler and 360 t/h for the condenser.
-\item In Aspen Plus: \emph{Utilities -- New} for CW, LPS, MPS and HPS; assign them in the blocks (\emph{Utility} field of heater and cooler; condenser and reboiler of RadFrac). Pump and reactor are not asked: the pump needs electricity (≈ 2 kW) and the reactor heat (≈ 0.13 MW at 200 °C) could even generate LP steam, but this is not required. Cost and $\mathrm{CO_2}$ under \emph{Results -- Utilities}: \tbc.
+\item In Aspen Plus: \emph{Utilities -- New} for CW, LPS, MPS, HPS, LPSGEN and ELEC; assign them in the blocks (\emph{Utility} field of Heater, RPlug and Pump; condenser and reboiler of RadFrac). Cost and $\mathrm{CO_2}$ under \emph{Results -- Utilities}: \tbc.
 \end{itemize}
 
 \subsection*{Question 8 -- Energy optimisation}
@@ -318,10 +319,11 @@ $\mathrm{CO_2}$ (kg/h) & \multicolumn{3}{c}{\tbc} \\
 
 The saving on HP steam is the most valuable one (expensive steam with the highest emission factor). The total energy use drops by roughly 10 \%, because the column dominates.
 
-\textbf{Other acceptable proposals} (full marks if implemented and compared correctly; B needs more than one block and therefore only counts as a proposal in words):
+\textbf{Other acceptable proposals} (B is the expected second measure in words; a student who implements B instead of A gets full marks):
 
 \begin{itemize}
 \item \textbf{B: heat pump on the column (vapour recompression).} The temperature lift between condenser (≈ 51 °C) and reboiler (≈ 64 °C) is small, which is the ideal case for a heat pump (Lesson 2, Example 2.3). Compress the overhead vapour from 7 bar to about 12 bar, so that it condenses at about 74 °C, at least 10 K above the reboiler, and use it to boil the bottoms. With a COP of about 10 (isentropic efficiency 0.72), roughly 0.2 MW of electricity replaces about 2.2 MW of LP steam and most of the cooling water. This is the largest saving and is used in industrial C4 splitters, but it is harder to model (Compr + HeatX instead of the reboiler, or the reboiler duty supplied by a heat stream).
+\item \textbf{C: use the reactor heat.} The reactor duty at 200 °C (≈ 0.13 MW) can preheat the feed instead of generating LP steam; small effect.
 \item \textbf{D: reactor at 190 °C} instead of 200 °C: slightly smaller heater duty, 1 \% less isobutane. Acceptable only if the student quantifies both effects.
 \end{itemize}
 
