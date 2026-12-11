@@ -63,6 +63,7 @@ Cooler & 45 °C, no pressure drop \\
 Valve & outlet pressure 7 bar \\
 Column & 7 bar (condenser and reboiler), no pressure drop, total condenser \\
 Product specification & isobutane product (distillate) at least 98 mol\% isobutane \\
+Property method & PENG-ROB \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -89,7 +90,7 @@ K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0
 \subsection*{Questions}
 
 \begin{enumerate}[label=\arabic*.]
-\item \textbf{Binary system.} Choose the components and a property method, and justify your choice. Make a Txy diagram of isobutane and n-butane at 7 bar and read the boiling points of both pure components. What does the diagram mean for the column (number of stages, reflux)? Why is the column operated at 7 bar and not at atmospheric pressure?
+\item \textbf{Binary system.} Select the components and the property method PENG-ROB. Make a Txy diagram of isobutane and n-butane at 7 bar and read the boiling points of both pure components. What does the diagram mean for the column (number of stages, reflux)? Why is the column operated at 7 bar and not at atmospheric pressure?
 
 \item \textbf{Reaction.} Derive the pre-exponential factor and the activation energy of the reverse reaction from $k_f$ and $K_e$. Calculate by hand the equilibrium mole fraction of isobutane at 180 °C. Enter the reaction in Aspen Plus as a POWERLAW reaction set.
 
@@ -123,7 +124,7 @@ K_e = \frac{C_{\mathrm{i\text{-}C_4}}}{C_{\mathrm{n\text{-}C_4}}}\bigg|_{eq} = 0
 \textbf{Question} & \textbf{Time (min)} & \textbf{Points /20} & \textbf{Main risk} \\
 \midrule
 Reading, sketch & 5 & -- & \\
-1 Binary system & 6 & 2 & -- \\
+1 Binary system & 5 & 2 & -- \\
 2 Reaction & 8 & 2 & units of $k$ and $E$ \\
 3 Reactor section & 8 & 2 & reacting phase Vapor \\
 4 Sensitivity analysis + choice & 10 & 3 & -- \\
@@ -131,7 +132,7 @@ Reading, sketch & 5 & -- & \\
 6 RadFrac + design spec & 10 & 2 & DS range \\
 7 Utilities & 10 & 2 & -- \\
 8 Energy optimisation & 12 & 4 & crossover in HeatX \\
-Buffer (checks, answers) & 13 & & \\
+Buffer (checks, answers) & 14 & & \\
 \midrule
 \textbf{Total} & \textbf{90} & \textbf{20} & \\
 9 Recycle (bonus) & 10--15 & +2 & convergence \\
@@ -147,7 +148,7 @@ Buffer (checks, answers) & 13 & & \\
 \subsection*{Question 1 -- Binary system}
 
 \begin{itemize}
-\item Components: ISOBUTANE ($\iC$) and N-BUTANE ($\nC$). Property method \textbf{PENG-ROB}: light, non-polar hydrocarbons at moderate pressure (selection tree of Lesson 1). An equation of state is needed because the reactor runs in the vapour phase at 8 bar and up to 260 °C, above the critical temperature of both butanes (135 and 152 °C).
+\item Components: ISOBUTANE ($\iC$) and N-BUTANE ($\nC$); property method PENG-ROB (given).
 \item Txy: \emph{Analysis -- Binary}, Txy, pressure 7 bar.
 \item Hand estimate (vapour pressures): at 7 bar isobutane boils at about \textbf{51 °C} and n-butane at about \textbf{64 °C}. The relative volatility is about \textbf{1.37} (1.38 at the top, 1.36 at the bottom).
 \item Consequence: the two-phase lens is very narrow (only about 13 K between the boiling points) and $\alpha$ is close to 1, so the column needs many stages (about 40) and a high reflux ratio (about 7). This is typical for a C4 splitter and makes the column the largest energy user of the process.
