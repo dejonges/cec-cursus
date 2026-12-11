@@ -22,6 +22,7 @@ De inhoud is op 30 november 2026 omgezet uit Notion (theorie en oplossingen van 
 | `Solutions_L1.tex` … `Solutions_L4.tex` | oefeningen met hun oplossing |
 | `Review.tex`, `Solutions_Review.tex` | herhalingssessie (hoofdstuk R) |
 | `Blocks.tex`, `Access.tex` | bijlagen A en B |
+| `Exam/` | examenvragen (los document, **niet** in het boek of op de site); apart compileren, met `\solutionsfalse` zonder modeloplossing |
 | `Afbeeldingen/` | figuren: `.pdf` voor het boek, `.svg` (of `.png`) voor de site |
 
 ## Kaders

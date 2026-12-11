@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#123"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d8db0"/></marker></defs>
+<rect x="1.5" y="1.5" width="897" height="357" rx="18" fill="#ffffff" stroke="#c8d2d8" stroke-width="3"/>
+<g stroke="#123" stroke-width="2.2" fill="none">
+<polyline points="108,170 146,170" marker-end="url(#a)"/>
+<polyline points="174,170 254,170" marker-end="url(#a)"/>
+<polyline points="290,170 340,170" marker-end="url(#a)"/>
+<polyline points="500,170 542,170" marker-end="url(#a)"/>
+<polyline points="578,170 612,170" marker-end="url(#a)"/>
+<polyline points="652,170 700,170" marker-end="url(#a)"/>
+<polyline points="728,72 728,46 800,46" marker-end="url(#a)"/>
+<polyline points="728,300 728,322 800,322" marker-end="url(#a)"/>
+</g>
+<polyline points="760,322 760,346 215,346 215,176" fill="none" stroke="#1d8db0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#b)"/>
+<text x="470" y="339" text-anchor="middle" font-size="12.5" fill="#1d8db0" font-style="italic">optional recycle</text>
+<circle cx="215" cy="170" r="5" fill="#123"/>
+<circle cx="160" cy="170" r="14" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/><polygon points="153,177 160,162 167,177" fill="#0f5c74"/>
+<text x="160" y="208" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Pump</text>
+<circle cx="272" cy="170" r="18" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/><polyline points="258,180 268,160 276,180 286,160" fill="none" stroke="#0f5c74" stroke-width="2"/>
+<text x="272" y="212" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Heater</text>
+<rect x="340" y="146" width="160" height="48" rx="24" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/>
+<line x1="370" y1="146" x2="356" y2="194" stroke="#0f5c74" stroke-width="1" opacity="0.45"/>
+<line x1="392" y1="146" x2="378" y2="194" stroke="#0f5c74" stroke-width="1" opacity="0.45"/>
+<line x1="414" y1="146" x2="400" y2="194" stroke="#0f5c74" stroke-width="1" opacity="0.45"/>
+<line x1="436" y1="146" x2="422" y2="194" stroke="#0f5c74" stroke-width="1" opacity="0.45"/>
+<line x1="458" y1="146" x2="444" y2="194" stroke="#0f5c74" stroke-width="1" opacity="0.45"/>
+<text x="420" y="220" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Reactor (RPlug)</text>
+<circle cx="560" cy="170" r="18" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/><polyline points="546,180 556,160 564,180 574,160" fill="none" stroke="#0f5c74" stroke-width="2"/>
+<text x="560" y="212" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Cooler</text>
+<polygon points="612,158 632,170 612,182" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/><polygon points="652,158 632,170 652,182" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/>
+<text x="632" y="206" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Valve</text>
+<rect x="700" y="72" width="56" height="228" rx="22" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/>
+<line x1="706" y1="98" x2="750" y2="98" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="120" x2="750" y2="120" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="142" x2="750" y2="142" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="164" x2="750" y2="164" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="186" x2="750" y2="186" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="208" x2="750" y2="208" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="230" x2="750" y2="230" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="252" x2="750" y2="252" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<line x1="706" y1="274" x2="750" y2="274" stroke="#0f5c74" stroke-width="1" opacity="0.5"/>
+<text x="780" y="190" text-anchor="start" font-size="14" font-weight="bold" fill="#123">Column</text>
+<rect x="28.0" y="158" width="76" height="24" rx="4" fill="#ffffff" stroke="#123"/><text x="66" y="175" text-anchor="middle" font-size="14" fill="#123">FEED</text>
+<rect x="806.0" y="34" width="76" height="24" rx="4" fill="#ffffff" stroke="#123"/><text x="844" y="51" text-anchor="middle" font-size="14" fill="#123">DIST</text>
+<rect x="796.0" y="310" width="96" height="24" rx="4" fill="#ffffff" stroke="#123"/><text x="844" y="327" text-anchor="middle" font-size="14" fill="#123">BOTTOMS</text>
+</svg>
