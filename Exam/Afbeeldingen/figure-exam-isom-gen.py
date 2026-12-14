@@ -19,7 +19,7 @@ for pts in [f"108,{y} 146,{y}",            # feed -> pump
 o.append('</g>')
 # optional recycle, dashed
 o.append(f'<polyline points="760,322 760,346 215,346 215,{y+6}" fill="none" stroke="{B}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#b)"/>')
-o.append(f'<text x="470" y="339" text-anchor="middle" font-size="12.5" fill="{B}" font-style="italic">optional recycle</text>')
+o.append(f'<text x="470" y="339" text-anchor="middle" font-size="12.5" fill="{B}" font-style="italic">recycle (question 8)</text>')
 o.append(f'<circle cx="215" cy="{y}" r="5" fill="{K}"/>')
 def lab(x,yy,t,bold=True,anchor="middle"):
     o.append(f'<text x="{x}" y="{yy}" text-anchor="{anchor}" font-size="{14 if bold else 12.5}" {"font-weight=\"bold\" " if bold else ""}fill="{K if bold else G}">{t}</text>')

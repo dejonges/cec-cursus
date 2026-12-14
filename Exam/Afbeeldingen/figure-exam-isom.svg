@@ -12,7 +12,7 @@
 <polyline points="728,300 728,322 800,322" marker-end="url(#a)"/>
 </g>
 <polyline points="760,322 760,346 215,346 215,176" fill="none" stroke="#1d8db0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#b)"/>
-<text x="470" y="339" text-anchor="middle" font-size="12.5" fill="#1d8db0" font-style="italic">optional recycle</text>
+<text x="470" y="339" text-anchor="middle" font-size="12.5" fill="#1d8db0" font-style="italic">recycle (question 8)</text>
 <circle cx="215" cy="170" r="5" fill="#123"/>
 <circle cx="160" cy="170" r="14" fill="#d9eef5" stroke="#0f5c74" stroke-width="2"/><polygon points="153,177 160,162 167,177" fill="#0f5c74"/>
 <text x="160" y="208" text-anchor="middle" font-size="14" font-weight="bold" fill="#123">Pump</text>
